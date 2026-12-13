@@ -1,0 +1,2544 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ระบบข้อมูลสถาบันเกษตรกรและสมาชิก - กลุ่มส่งเสริมสหกรณ์ 6 สำนักงานสหกรณ์จังหวัดสุรินทร์ กรมส่งเสริมสหกรณ์</title>
+  <!-- Google Fonts: Sarabun & Prompt -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Font Awesome & Lucide Icons -->
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <style>
+    :root {
+      --primary: #065f46;
+      --secondary: #047857;
+      --accent: #10b981;
+      --bg-color: #f4f7f6;
+      --card-bg: #ffffff;
+      --text-color: #1e293b;
+      --border-color: #e2e8f0;
+    }
+    body {
+      font-family: 'Sarabun', sans-serif;
+      background-color: var(--bg-color);
+      color: var(--text-color);
+    }
+    h1, h2, h3, .font-heading {
+      font-family: 'Prompt', sans-serif;
+    }
+    .cpd-gradient {
+      background: linear-gradient(135deg, #065f46 0%, #047857 55%, #0d9488 100%);
+    }
+    .gold-accent {
+      border-bottom: 4px solid #eab308;
+    }
+    .card-hover {
+      transition: all 0.25s ease;
+    }
+    .card-hover:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 12px 24px -8px rgba(6, 95, 70, 0.15);
+    }
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #e2e8f0; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #64748b; }
+
+    /* Styles for Member Module (Module 2) */
+    .member-tab-btn {
+      background: white; border: 1px solid #cbd5e1; padding: 9px 16px;
+      border-radius: 8px; cursor: pointer; font-size: 14px; font-weight: 500;
+      color: #334155; transition: all 0.2s;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+    }
+    .member-tab-btn:hover { background: #f1f5f9; transform: translateY(-1px); }
+    .member-tab-btn.active {
+      background: #065f46; color: white; border-color: #065f46;
+      box-shadow: 0 4px 6px -1px rgba(6, 95, 70, 0.25);
+    }
+    .member-tab-content { display: none; }
+    .member-tab-content.active { display: block; }
+    .chart-container-m2 { position: relative; height: 400px; width: 100%; margin-top: 12px; }
+    .select-box-m2 { margin-bottom: 12px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .select-box-m2 select {
+      padding: 7px 12px; border-radius: 8px; border: 1px solid #cbd5e1;
+      font-size: 14px; font-family: 'Sarabun', sans-serif; outline: none; background: white;
+    }
+    .meta-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: #ffffff; border: 1px solid #cbd5e1;
+      color: #475569; padding: 5px 12px; border-radius: 20px; font-size: 13px;
+    }
+    .badge-sk { background: #dbeafe; color: #1e40af; padding: 2px 8px; border-radius: 4px; font-size: 12px; font-weight: 600; }
+    .badge-group { background: #d1fae5; color: #065f46; padding: 2px 8px; border-radius: 4px; font-size: 12px; font-weight: 600; }
+    .m2-table th, .m2-table td { padding: 9px 10px; border-bottom: 1px solid #e2e8f0; white-space: nowrap; text-align: center; }
+    .m2-table td:nth-child(2) { text-align: left; }
+    .m2-table th { background-color: #f1f5f9; color: #334155; font-weight: 600; position: sticky; top: 0; z-index: 10; }
+    .m2-table tr:hover { background-color: #f8fafc; }
+    canvas.shadow-canvas { filter: drop-shadow(2px 4px 6px rgba(0,0,0,0.08)); }
+  </style>
+</head>
+<body class="antialiased">
+
+  <!-- ==================== UNIFIED HEADER & MODULE SWITCHER ==================== -->
+  <header class="cpd-gradient text-white shadow-lg gold-accent sticky top-0 z-30">
+    <div class="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-3.5">
+      <div class="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-3">
+        <!-- Brand Title -->
+        <div class="flex items-center gap-3.5">
+          <div class="bg-white/15 p-3 rounded-xl backdrop-blur-sm border border-white/20 shrink-0">
+            <i data-lucide="bar-chart-3" class="w-7 h-7 text-yellow-300"></i>
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-xs font-semibold uppercase tracking-wider bg-yellow-400 text-emerald-950 px-2.5 py-0.5 rounded-full">
+                กลุ่มส่งเสริมสหกรณ์ 6 สำนักงานสหกรณ์จังหวัดสุรินทร์ กรมส่งเสริมสหกรณ์
+              </span>
+              <span id="ownerStatusBadge" class="text-[11px] px-2 py-0.5 rounded-full bg-white/15 text-emerald-100 border border-white/20">
+                <i class="fa-solid fa-lock mr-1"></i> โหมดอ่านอย่างเดียว (ผู้เยี่ยมชม)
+              </span>
+            </div>
+            <h1 class="text-lg sm:text-2xl font-bold mt-1 tracking-tight">
+              กลุ่มส่งเสริมสหกรณ์ 6 สำนักงานสหกรณ์จังหวัดสุรินทร์ กรมส่งเสริมสหกรณ์ — Dashboard ข้อมูลสถาบันเกษตรกรและสมาชิก (14 สถาบัน)
+            </h1>
+          </div>
+        </div>
+
+        <!-- Main Module Switcher & Owner Editor Trigger -->
+        <div class="flex flex-wrap items-center gap-2 bg-emerald-950/45 p-1.5 rounded-xl border border-white/15">
+          <button id="btnModuleProfile" onclick="switchMainModule('profile')"
+            class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-2 bg-yellow-400 text-emerald-950 shadow">
+            <i data-lucide="building-2" class="w-4 h-4"></i>
+            <span>1. Profile สถาบันเกษตรกร</span>
+          </button>
+          <button id="btnModuleMember" onclick="switchMainModule('member')"
+            class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-2 text-white hover:bg-white/15">
+            <i data-lucide="users" class="w-4 h-4"></i>
+            <span>2. สมาชิกและส่วนร่วม (69–70)</span>
+          </button>
+          <button id="btnOwnerAuth" onclick="handleOwnerButtonClick()"
+            class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-2 bg-emerald-800/90 hover:bg-emerald-700 text-yellow-200 border border-yellow-400/40">
+            <i id="ownerBtnIcon" class="fa-solid fa-key"></i>
+            <span id="ownerBtnText">โหมดเจ้าของข้อมูล (แก้ไข/นำเข้า)</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ========================================================================= -->
+  <!-- MODULE 1: ข้อมูลพื้นฐานสถาบันเกษตรกร (profile กสส.6)                       -->
+  <!-- ========================================================================= -->
+  <div id="module-profile" class="block">
+    <!-- Sub-Navigation & Global Filter Bar for Module 1 -->
+    <div class="bg-white border-b border-slate-200 shadow-sm">
+      <div class="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-3 space-y-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <!-- Global Filters -->
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-sm font-semibold text-slate-600 flex items-center gap-1.5">
+              <i data-lucide="filter" class="w-4 h-4 text-emerald-600"></i> ตัวกรองข้อมูลพื้นฐาน:
+            </span>
+
+            <!-- Filter รายแห่ง (ส่วนที่ 1) -->
+            <select id="globalInstFilter" class="text-sm border border-emerald-300 rounded-lg px-3 py-1.5 bg-emerald-50/50 font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+              <option value="ALL">รายแห่ง: ทั้งหมด (14 แห่ง)</option>
+            </select>
+
+            <select id="globalGroupFilter" class="text-sm border border-slate-300 rounded-lg px-3 py-1.5 bg-slate-50 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+              <option value="ALL">ทุกประเภทสถาบัน (14 แห่ง)</option>
+              <option value="COOP">เฉพาะสหกรณ์ (7 แห่ง)</option>
+              <option value="GROUP">เฉพาะกลุ่มเกษตรกร (7 แห่ง)</option>
+            </select>
+
+            <select id="globalSizeFilter" class="text-sm border border-slate-300 rounded-lg px-3 py-1.5 bg-slate-50 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+              <option value="ALL">ขนาดทั้งหมด</option>
+              <option value="ใหญ่พิเศษ">ขนาด: ใหญ่พิเศษ</option>
+              <option value="ใหญ่มาก">ขนาด: ใหญ่มาก</option>
+              <option value="ใหญ่">ขนาด: ใหญ่</option>
+              <option value="กลาง">ขนาด: กลาง</option>
+            </select>
+
+            <select id="globalWorkingCapitalFilter" class="text-sm border border-slate-300 rounded-lg px-3 py-1.5 bg-slate-50 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+              <option value="ALL">ทุนดำเนินงานทั้งหมด</option>
+              <option value="GT_100M">ทุนดำเนินงาน &gt; 100 ล้านบาท</option>
+              <option value="BETWEEN_1M_100M">ทุนดำเนินงาน 1 – 100 ล้านบาท</option>
+              <option value="LT_1M">ทุนดำเนินงาน &lt; 1 ล้านบาท</option>
+            </select>
+
+            <select id="globalControlLevelFilter" class="text-sm border border-slate-300 rounded-lg px-3 py-1.5 bg-slate-50 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+              <option value="ALL">ระดับควบคุมภายในทั้งหมด</option>
+              <option value="ดี">ควบคุมภายใน: ดี</option>
+              <option value="พอใช้">ควบคุมภายใน: พอใช้</option>
+            </select>
+
+            <select id="globalStrengthFilter" class="text-sm border border-slate-300 rounded-lg px-3 py-1.5 bg-slate-50 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+              <option value="ALL">ระดับศักยภาพทั้งหมด</option>
+              <option value="เข้มแข็ง">ศักยภาพ: เข้มแข็ง</option>
+              <option value="กำลังพัฒนา">ศักยภาพ: กำลังพัฒนา</option>
+            </select>
+
+            <select id="globalTierFilter" class="text-sm border border-slate-300 rounded-lg px-3 py-1.5 bg-slate-50 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+              <option value="ALL">ชั้นความเข้มแข็งทั้งหมด</option>
+              <option value="ชั้น 1">ชั้น 1</option>
+              <option value="ชั้น 2">ชั้น 2</option>
+              <option value="ชั้น 3">ชั้น 3</option>
+            </select>
+
+            <button onclick="resetAllFilters()" class="text-xs font-medium text-emerald-700 hover:text-emerald-900 bg-emerald-50 hover:bg-emerald-100 px-3 py-1.5 rounded-lg transition flex items-center gap-1">
+              <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> รีเซ็ต
+            </button>
+          </div>
+
+          <!-- Quick Jump Links -->
+          <div class="flex flex-wrap gap-1.5 text-xs font-medium">
+            <a href="#section-kpi" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-emerald-50 text-slate-700 hover:text-emerald-800 transition flex items-center gap-1">
+              <i data-lucide="layout-dashboard" class="w-3.5 h-3.5"></i> ภาพรวม KPI
+            </a>
+            <a href="#section-group-comparison" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-emerald-50 text-slate-700 hover:text-emerald-800 transition flex items-center gap-1">
+              <i data-lucide="git-compare" class="w-3.5 h-3.5 text-emerald-700"></i> แยกสหกรณ์ vs กลุ่มฯ vs รวม
+            </a>
+            <a href="#section-charts" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-emerald-50 text-slate-700 hover:text-emerald-800 transition flex items-center gap-1">
+              <i data-lucide="pie-chart" class="w-3.5 h-3.5"></i> กราฟรายสถาบัน
+            </a>
+            <a href="#section-data" class="px-2.5 py-1.5 rounded-lg bg-emerald-700 text-white hover:bg-emerald-800 transition flex items-center gap-1">
+              <i data-lucide="database" class="w-3.5 h-3.5"></i> ฐานข้อมูล 34 รายการ
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <main class="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-8">
+      <!-- SECTION 1: KPI OVERVIEW -->
+      <section id="section-kpi" class="scroll-mt-24">
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+            <span class="w-1.5 h-6 bg-emerald-600 rounded-full"></span>
+            ส่วนที่ 1: สรุปตัวชี้วัดภาพรวม (Executive KPI Summary)
+          </h2>
+          <span id="kpiCountBadge" class="text-xs font-semibold bg-emerald-100 text-emerald-800 px-3 py-1 rounded-full">
+            แสดงข้อมูล 14 สถาบัน (Active 100%)
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4">
+          <div class="bg-white rounded-xl p-4 border border-slate-200/80 shadow-sm card-hover">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-slate-500">จำนวนสถาบัน</span>
+              <div class="p-2 bg-emerald-50 text-emerald-600 rounded-lg"><i data-lucide="building-2" class="w-4 h-4"></i></div>
+            </div>
+            <div class="mt-2 flex items-baseline gap-2">
+              <span id="kpi-inst" class="text-2xl font-bold text-slate-800 font-heading">14</span>
+              <span class="text-xs text-slate-500">แห่ง</span>
+            </div>
+            <p id="kpi-inst-sub" class="text-xs text-emerald-600 mt-1 font-medium">สหกรณ์ 7 | กลุ่มฯ 7</p>
+          </div>
+
+          <div class="bg-white rounded-xl p-4 border border-slate-200/80 shadow-sm card-hover">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-slate-500">สมาชิกทั้งหมด</span>
+              <div class="p-2 bg-sky-50 text-sky-600 rounded-lg"><i data-lucide="users" class="w-4 h-4"></i></div>
+            </div>
+            <div class="mt-2 flex items-baseline gap-2">
+              <span id="kpi-members" class="text-2xl font-bold text-slate-800 font-heading">5,434</span>
+              <span class="text-xs text-slate-500">ราย</span>
+            </div>
+            <p id="kpi-participation" class="text-xs text-sky-600 mt-1 font-medium">ส่วนร่วมเฉลี่ย 79.3%</p>
+          </div>
+
+          <div class="bg-white rounded-xl p-4 border border-slate-200/80 shadow-sm card-hover">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-slate-500">ปริมาณธุรกิจรวม</span>
+              <div class="p-2 bg-amber-50 text-amber-600 rounded-lg"><i data-lucide="trending-up" class="w-4 h-4"></i></div>
+            </div>
+            <div class="mt-2 flex items-baseline gap-1">
+              <span id="kpi-volume" class="text-xl font-bold text-slate-800 font-heading">532.63</span>
+              <span class="text-xs text-slate-500">ล้านบาท</span>
+            </div>
+            <p id="kpi-volume-exact" class="text-[11px] text-slate-400 mt-1 truncate">532,633,319.95 บาท</p>
+          </div>
+
+          <div class="bg-white rounded-xl p-4 border border-slate-200/80 shadow-sm card-hover">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-slate-500">ทุนดำเนินงาน / สินทรัพย์</span>
+              <div class="p-2 bg-indigo-50 text-indigo-600 rounded-lg"><i data-lucide="landmark" class="w-4 h-4"></i></div>
+            </div>
+            <div class="mt-2 flex items-baseline gap-1">
+              <span id="kpi-assets" class="text-xl font-bold text-slate-800 font-heading">419.20</span>
+              <span class="text-xs text-slate-500">ล้านบาท</span>
+            </div>
+            <p id="kpi-assets-exact" class="text-[11px] text-slate-400 mt-1 truncate">419,200,074.51 บาท</p>
+          </div>
+
+          <div class="bg-white rounded-xl p-4 border border-slate-200/80 shadow-sm card-hover">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-slate-500">ทุนเรือนหุ้นรวม</span>
+              <div class="p-2 bg-teal-50 text-teal-600 rounded-lg"><i data-lucide="coins" class="w-4 h-4"></i></div>
+            </div>
+            <div class="mt-2 flex items-baseline gap-1">
+              <span id="kpi-shares" class="text-xl font-bold text-slate-800 font-heading">123.85</span>
+              <span class="text-xs text-slate-500">ล้านบาท</span>
+            </div>
+            <p id="kpi-shares-exact" class="text-[11px] text-slate-400 mt-1 truncate">123,849,890.00 บาท</p>
+          </div>
+
+          <div class="bg-white rounded-xl p-4 border border-slate-200/80 shadow-sm card-hover">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-slate-500">กำไร (ขาดทุน) สุทธิรวม</span>
+              <div class="p-2 bg-rose-50 text-rose-600 rounded-lg"><i data-lucide="wallet" class="w-4 h-4"></i></div>
+            </div>
+            <div class="mt-2 flex items-baseline gap-1">
+              <span id="kpi-profit" class="text-xl font-bold text-emerald-700 font-heading">+6.07</span>
+              <span class="text-xs text-slate-500">ล้านบาท</span>
+            </div>
+            <p id="kpi-profit-sub" class="text-xs text-slate-500 mt-1">กำไร 13 แห่ง | ขาดทุน 1 แห่ง</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 1.5: DEDICATED COMPARISON CHARTS (สหกรณ์ vs กลุ่มเกษตรกร vs รวมสถาบัน) -->
+      <section id="section-group-comparison" class="scroll-mt-24 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+            <span class="w-1.5 h-6 bg-sky-600 rounded-full"></span>
+            กราฟสรุปแยก: สหกรณ์ vs กลุ่มเกษตรกร vs รวมสถาบัน
+          </h2>
+          <div class="flex items-center gap-2 text-xs">
+            <span class="px-2.5 py-1 rounded-full bg-blue-100 text-blue-800 font-semibold">สหกรณ์ (COOP)</span>
+            <span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 font-semibold">กลุ่มเกษตรกร (GROUP)</span>
+            <span class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-900 font-semibold">รวมสถาบัน (TOTAL)</span>
+          </div>
+        </div>
+
+        <!-- สรุปการ์ดเปรียบเทียบ 3 กลุ่ม -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4" id="groupSummaryCards"></div>
+
+        <!-- กราฟแยก 3 กลุ่ม (เรียงลำดับตามข้อ 5: 1. สมาชิกและส่วนร่วมเฉลี่ย (%) -> 2. ปริมาณธุรกิจและสินทรัพย์ -> 3. ทุนดำเนินงาน ทุนเรือนหุ้น และกำไรสุทธิ โทนม่วง ชมพู เหลือง) -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div class="bg-white rounded-xl p-5 border border-slate-200 shadow-sm">
+            <h3 class="font-bold text-slate-800 text-sm mb-1">1. จำนวนสมาชิกและส่วนร่วมเฉลี่ย (%)</h3>
+            <p class="text-xs text-slate-500 mb-3">เปรียบเทียบฐานสมาชิก (ราย) และอัตราส่วนร่วมเฉลี่ย (%)</p>
+            <div class="h-72">
+              <canvas id="compMembersChart"></canvas>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-xl p-5 border border-slate-200 shadow-sm">
+            <h3 class="font-bold text-slate-800 text-sm mb-1">2. ปริมาณธุรกิจและสินทรัพย์ (ล้านบาท)</h3>
+            <p class="text-xs text-slate-500 mb-3">เปรียบเทียบสหกรณ์ / กลุ่มเกษตรกร / รวมสถาบัน</p>
+            <div class="h-72">
+              <canvas id="compBusinessChart"></canvas>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-xl p-5 border border-slate-200 shadow-sm">
+            <h3 class="font-bold text-slate-800 text-sm mb-1">3. ทุนดำเนินงาน ทุนเรือนหุ้น และ กำไร (ขาดทุน) สุทธิ (ล้านบาท)</h3>
+            <p class="text-xs text-slate-500 mb-3">โทนสีม่วง (ทุนดำเนินงาน) • ชมพู (ทุนเรือนหุ้น) • เหลือง (กำไร/ขาดทุนสุทธิ)</p>
+            <div class="h-72">
+              <canvas id="compFinanceChart"></canvas>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 2: INTERACTIVE INSTITUTION CHARTS -->
+      <section id="section-charts" class="scroll-mt-24 space-y-6">
+        <div class="flex items-center justify-between">
+          <h2 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+            <span class="w-1.5 h-6 bg-amber-500 rounded-full"></span>
+            ส่วนที่ 2: การวิเคราะห์เชิงเปรียบเทียบรายสถาบัน (Visual Analytics)
+          </h2>
+          <span class="text-xs text-slate-500">ชี้ที่แท่งกราฟหรือวงกลมเพื่อดูตัวเลขละเอียด</span>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div class="lg:col-span-2 bg-white rounded-xl p-5 border border-slate-200 shadow-sm">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+              <div>
+                <h3 class="font-bold text-slate-800 text-base">เปรียบเทียบปริมาณธุรกิจ และทุนดำเนินงาน (บาท)</h3>
+                <p class="text-xs text-slate-500">จำแนกรายสถาบัน เรียงตามปริมาณธุรกิจจากมากไปน้อย</p>
+              </div>
+              <div class="flex items-center gap-2">
+                <button id="btnScaleLinear" onclick="toggleChartScale('linear')" class="text-xs px-2.5 py-1 rounded bg-emerald-600 text-white font-medium">สเกลปกติ</button>
+                <button id="btnScaleLog" onclick="toggleChartScale('logarithmic')" class="text-xs px-2.5 py-1 rounded bg-slate-100 text-slate-600 hover:bg-slate-200 font-medium">สเกล Log (ดูกลุ่มเล็กชัดขึ้น)</button>
+              </div>
+            </div>
+            <div class="h-80">
+              <canvas id="volumeAssetsChart"></canvas>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-xl p-5 border border-slate-200 shadow-sm flex flex-col justify-between">
+            <div>
+              <h3 class="font-bold text-slate-800 text-base">สัดส่วนการจัดชั้นความเข้มแข็ง</h3>
+              <p class="text-xs text-slate-500 mb-3">จำแนกตามชั้นมาตรฐานกรมส่งเสริมสหกรณ์</p>
+            </div>
+            <div class="h-56 flex items-center justify-center">
+              <canvas id="tierDonutChart"></canvas>
+            </div>
+            <div class="mt-4 pt-3 border-t border-slate-100 grid grid-cols-3 gap-2 text-center text-xs">
+              <div class="bg-emerald-50 p-2 rounded-lg">
+                <div class="font-bold text-emerald-700 text-sm" id="stat-tier1">2 แห่ง</div>
+                <div class="text-slate-600">ชั้น 1</div>
+              </div>
+              <div class="bg-amber-50 p-2 rounded-lg">
+                <div class="font-bold text-amber-700 text-sm" id="stat-tier2">9 แห่ง</div>
+                <div class="text-slate-600">ชั้น 2</div>
+              </div>
+              <div class="bg-rose-50 p-2 rounded-lg">
+                <div class="font-bold text-rose-700 text-sm" id="stat-tier3">3 แห่ง</div>
+                <div class="text-slate-600">ชั้น 3</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="bg-white rounded-xl p-5 border border-slate-200 shadow-sm">
+            <div class="mb-4">
+              <h3 class="font-bold text-slate-800 text-base">จำนวนสมาชิก (ราย) และอัตราการมีส่วนร่วม (%)</h3>
+              <p class="text-xs text-slate-500">เปรียบเทียบฐานสมาชิกกับการมีส่วนร่วมดำเนินธุรกิจกับสถาบัน</p>
+            </div>
+            <div class="h-72">
+              <canvas id="memberParticipationChart"></canvas>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-xl p-5 border border-slate-200 shadow-sm">
+            <div class="mb-4">
+              <h3 class="font-bold text-slate-800 text-base">ผลการดำเนินงาน: กำไร (ขาดทุน) สุทธิประจำปี (บาท)</h3>
+              <p class="text-xs text-slate-500">สีเขียวแสดงผลกำไรสุทธิ / สีแดงแสดงผลขาดทุนสุทธิ</p>
+            </div>
+            <div class="h-72">
+              <canvas id="profitLossChart"></canvas>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 3: INSIGHTS & ALERTS -->
+      <section id="section-issues" class="scroll-mt-24">
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+            <span class="w-1.5 h-6 bg-rose-500 rounded-full"></span>
+            ส่วนที่ 3: สรุปประเด็นสภาพปัญหาและจุดเฝ้าระวังเชิงบริหาร
+          </h2>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+          <div class="bg-white rounded-xl p-5 border-l-4 border-rose-500 shadow-sm">
+            <div class="flex items-center gap-2 text-rose-700 font-bold text-sm mb-2">
+              <i data-lucide="alert-circle" class="w-5 h-5"></i>
+              <span>กลุ่มเฝ้าระวังด้านหนี้ค้างและขาดทุนสะสม</span>
+            </div>
+            <ul class="text-xs text-slate-600 space-y-2 mt-3">
+              <li class="p-2 bg-rose-50/70 rounded-lg">
+                <strong class="text-slate-800">สค.โนนนารายณ์ จก. (ชั้น 3):</strong> ทุนสำรอง/ขาดทุนสะสม (-13.59 ลบ.) ทุนติดลบ -10.12 ลบ. และขาดทุนสุทธิ -599,084.59 บาท
+              </li>
+              <li class="p-2 bg-amber-50/70 rounded-lg">
+                <strong class="text-slate-800">สก.โคนมรัตนบุรี จก. (ชั้น 2):</strong> ทุนสำรอง/ขาดทุนสะสม (-7.97 ลบ.) แต่มีกำไรสุทธิ +550,952.76 บาท
+              </li>
+              <li class="text-slate-600 pt-1">
+                • <strong>ลูกหนี้ค้างชำระ:</strong> สกก.ดอนแรด จก., สก.โคเนื้อฯ ยางสว่าง จก., สกบ.เดินรถรัตนบุรี จก.
+              </li>
+            </ul>
+          </div>
+
+          <div class="bg-white rounded-xl p-5 border-l-4 border-amber-500 shadow-sm">
+            <div class="flex items-center gap-2 text-amber-700 font-bold text-sm mb-2">
+              <i data-lucide="user-minus" class="w-5 h-5"></i>
+              <span>กลุ่มต้องกระตุ้นการมีส่วนร่วมสมาชิก</span>
+            </div>
+            <ul class="text-xs text-slate-600 space-y-2 mt-3">
+              <li class="p-2 bg-amber-50/70 rounded-lg">
+                <strong class="text-slate-800">ก.ทำนาสนม (ชั้น 2):</strong> สมาชิก 39 ราย อัตราส่วนร่วม <strong>53.85%</strong> ปริมาณธุรกิจ 241,331.75 บาท
+              </li>
+              <li class="p-2 bg-amber-50/70 rounded-lg">
+                <strong class="text-slate-800">ก.ชาวสวนยางฯ บ.นาดี (ชั้น 2):</strong> สมาชิก 77 ราย อัตราส่วนร่วม <strong>68.83%</strong> ปริมาณธุรกิจ 2.79 ล้านบาท
+              </li>
+              <li class="text-slate-500 pt-1">
+                * สค.โนนนารายณ์ จก. มีส่วนร่วม <strong>47.42%</strong> จากสมาชิก 601 ราย
+              </li>
+            </ul>
+          </div>
+
+          <div class="bg-white rounded-xl p-5 border-l-4 border-emerald-600 shadow-sm">
+            <div class="flex items-center gap-2 text-emerald-700 font-bold text-sm mb-2">
+              <i data-lucide="award" class="w-5 h-5"></i>
+              <span>สถาบันต้นแบบและจุดแข็งโดดเด่น</span>
+            </div>
+            <ul class="text-xs text-slate-600 space-y-2 mt-3">
+              <li class="p-2 bg-emerald-50/70 rounded-lg">
+                <strong class="text-slate-800">สกก.รัตนบุรี จก. (ชั้น 1):</strong> ปริมาณธุรกิจสูงสุด 310 ล้านบาท สินทรัพย์ 277.85 ล้านบาท ส่วนร่วม 100% มีระเบียบครบ 40 ฉบับ
+              </li>
+              <li class="p-2 bg-emerald-50/70 rounded-lg">
+                <strong class="text-slate-800">สกก.สนม จก. (ชั้น 1):</strong> สมาชิกมากที่สุด 2,120 ราย และทำกำไรสุทธิสูงสุด 4.60 ล้านบาท
+              </li>
+              <li class="text-slate-600 pt-1">
+                • <strong>กลุ่มเกษตรกรศักยภาพ "เข้มแข็ง":</strong> ก.ทำสวนยางฯ ต.เบิด และ ก.ทำสวนยางฯ ต.คำผง ควบคุมภายในระดับ "ดี"
+              </li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 4: FULL DATA TABLE -->
+      <section id="section-data" class="scroll-mt-24 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="p-5 bg-slate-800 text-white flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <div class="flex items-center gap-2">
+              <i data-lucide="table-2" class="w-5 h-5 text-yellow-400"></i>
+              <h2 class="text-lg font-bold">ส่วนที่ 4: ฐานข้อมูล Profile สถาบันเกษตรกรฉบับเต็ม (34 รายการ)</h2>
+            </div>
+            <p class="text-xs text-slate-300 mt-0.5">
+              คลิกที่ชื่อสถาบันเพื่อดูบัตรข้อมูลรายแห่ง หรือเปิดโหมดเจ้าของข้อมูลเพื่อแก้ไข/นำเข้าข้อมูล
+            </p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="bg-slate-700 p-1 rounded-lg flex text-xs font-medium">
+              <button id="btnViewRow" onclick="setTableViewMode('row')" class="px-3 py-1.5 rounded-md bg-emerald-600 text-white shadow">
+                มุมมองรายสถาบัน (แถว)
+              </button>
+              <button id="btnViewMatrix" onclick="setTableViewMode('matrix')" class="px-3 py-1.5 rounded-md text-slate-300 hover:text-white">
+                มุมมองตารางต้นฉบับ (34 รายการ)
+              </button>
+            </div>
+            <button onclick="exportCSV()" class="px-3 py-2 bg-yellow-400 hover:bg-yellow-300 text-slate-900 font-semibold rounded-lg text-xs flex items-center gap-1.5 transition">
+              <i data-lucide="download" class="w-4 h-4"></i> ดาวน์โหลด CSV
+            </button>
+          </div>
+        </div>
+
+        <div class="p-4 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
+          <div class="relative w-full sm:w-72">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-2.5"></i>
+            <input type="text" id="tableSearchInput" onkeyup="renderDataTable()" placeholder="ค้นหาชื่อสถาบัน, ผลผลิต, ปัญหา..."
+              class="w-full pl-9 pr-3 py-1.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-white">
+          </div>
+
+          <div id="columnGroupPills" class="flex flex-wrap items-center gap-1.5 text-xs">
+            <span class="text-slate-500 font-medium mr-1">กลุ่มคอลัมน์:</span>
+            <button onclick="setColumnGroup('all')" data-col="all" class="col-pill px-2.5 py-1 rounded-full bg-emerald-600 text-white font-medium">ทั้งหมด (34 รายการ)</button>
+            <button onclick="setColumnGroup('general')" data-col="general" class="col-pill px-2.5 py-1 rounded-full bg-white border border-slate-300 text-slate-700 hover:bg-slate-100">ข้อมูลทั่วไป & จัดชั้น</button>
+            <button onclick="setColumnGroup('people')" data-col="people" class="col-pill px-2.5 py-1 rounded-full bg-white border border-slate-300 text-slate-700 hover:bg-slate-100">สมาชิก & บุคลากร</button>
+            <button onclick="setColumnGroup('business')" data-col="business" class="col-pill px-2.5 py-1 rounded-full bg-white border border-slate-300 text-slate-700 hover:bg-slate-100">ธุรกิจ & เครือข่าย</button>
+            <button onclick="setColumnGroup('finance')" data-col="finance" class="col-pill px-2.5 py-1 rounded-full bg-white border border-slate-300 text-slate-700 hover:bg-slate-100">การเงิน & ผลกำไร</button>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto max-h-[620px]">
+          <table id="mainDataTable" class="w-full text-left border-collapse text-xs"></table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ========================================================================= -->
+  <!-- MODULE 2: ข้อมูลสมาชิกสามัญและสมทบรายเดือน ปีงบ 69–70                     -->
+  <!-- ========================================================================= -->
+  <div id="module-member" class="hidden">
+    <div class="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-6">
+      <div class="bg-white rounded-xl p-4 border border-slate-200 shadow-sm mb-6 space-y-4">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-lg font-bold text-emerald-900 flex items-center gap-2">
+              <i class="fa-solid fa-chart-line text-emerald-600"></i>
+              เปรียบเทียบข้อมูลสมาชิกสามัญ สมทบ และส่วนร่วมรายเดือน ปีงบประมาณ 2569 และ 2570
+            </h2>
+            <p class="text-xs text-slate-500">ติดตามแนวโน้มรายเดือนและเปรียบเทียบสัดส่วนสมาชิกของสหกรณ์และกลุ่มเกษตรกรทั้ง 14 แห่ง</p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <!-- Filter รายแห่ง (ส่วนที่ 2) -->
+            <div class="flex items-center gap-1.5">
+              <label for="memberInstFilter" class="text-xs font-semibold text-slate-700">ตัวกรองรายแห่ง:</label>
+              <select id="memberInstFilter" onchange="onMemberInstFilterChange()"
+                class="text-sm border border-emerald-300 rounded-lg px-3 py-2 bg-emerald-50/50 font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                <option value="ALL">ทั้งหมด (14 แห่ง)</option>
+              </select>
+            </div>
+
+            <div class="relative w-full sm:w-72">
+              <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3 text-slate-400 text-sm"></i>
+              <input type="text" id="memberSearchInput" placeholder="ค้นหาชื่อสถาบันในตาราง (เช่น รัตนบุรี, สนม)..." onkeyup="filterMemberTables()"
+                class="w-full pl-9 pr-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            </div>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap gap-2 pt-2 border-t border-slate-100">
+          <button class="member-tab-btn active" onclick="switchMemberTab('mtab1', event)"><i class="fa-solid fa-chart-column mr-1"></i> 1. กราฟรายแห่งและกราฟภาพรวม</button>
+          <button class="member-tab-btn" onclick="switchMemberTab('mtab2', event)"><i class="fa-solid fa-table mr-1"></i> 2. สมาชิกสามัญและสมทบ (ปีงบ 69)</button>
+          <button class="member-tab-btn" onclick="switchMemberTab('mtab3', event)"><i class="fa-solid fa-table mr-1"></i> 3. สมาชิกสามัญและสมทบ (ปีงบ 70)</button>
+          <button class="member-tab-btn" onclick="switchMemberTab('mtab4', event)"><i class="fa-solid fa-percent mr-1"></i> 4. ส่วนร่วมสามัญร้อยละ (%) ปีงบ 69</button>
+          <button class="member-tab-btn" onclick="switchMemberTab('mtab5', event)"><i class="fa-solid fa-percent mr-1"></i> 5. ส่วนร่วมสามัญร้อยละ (%) ปีงบ 70</button>
+        </div>
+      </div>
+
+      <!-- mtab1 -->
+      <div id="mtab1" class="member-tab-content active space-y-6">
+        <div class="bg-white rounded-xl p-5 border border-slate-200 shadow-sm">
+          <h3 class="font-bold text-emerald-900 text-base mb-3"><i class="fa-solid fa-chart-pie mr-1.5 text-emerald-600"></i> กราฟแสดงสัดส่วนสมาชิกสามัญและสมทบรายแห่ง (เดือนที่รายงานล่าสุด)</h3>
+          <div class="select-box-m2">
+            <label for="pieSelect" class="font-semibold text-sm text-slate-700">เลือกสถาบันเกษตรกร:</label>
+            <select id="pieSelect" onchange="updatePieChart()"></select>
+            <span id="pieLatestMeta" class="meta-pill"><i class="fa-regular fa-calendar-check text-emerald-600"></i> เดือนที่รายงานล่าสุด: -</span>
+          </div>
+          <div class="chart-container-m2"><canvas id="pieChart" class="shadow-canvas"></canvas></div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="bg-white rounded-xl p-5 border border-slate-200 shadow-sm">
+            <h3 class="font-bold text-emerald-900 text-base mb-3"><i class="fa-solid fa-ranking-star mr-1.5 text-amber-500"></i> กราฟแสดงจำนวนสมาชิกภาพรวมสหกรณ์รายแห่งสูงสุด</h3>
+            <div class="chart-container-m2"><canvas id="coopRankChart" class="shadow-canvas"></canvas></div>
+          </div>
+          <div class="bg-white rounded-xl p-5 border border-slate-200 shadow-sm">
+            <h3 class="font-bold text-emerald-900 text-base mb-3"><i class="fa-solid fa-ranking-star mr-1.5 text-amber-500"></i> กราฟแสดงจำนวนสมาชิกภาพรวมกลุ่มเกษตรกรรายแห่งสูงสุด</h3>
+            <div class="chart-container-m2"><canvas id="groupRankChart" class="shadow-canvas"></canvas></div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="bg-white rounded-xl p-5 border border-slate-200 shadow-sm">
+            <h3 class="font-bold text-emerald-900 text-base mb-3"><i class="fa-solid fa-chart-line mr-1.5 text-emerald-600"></i> กราฟ Trend จำนวนสมาชิกสามัญและสมทบรายแห่ง ปีงบ 69</h3>
+            <div class="select-box-m2">
+              <label for="institutionSelect69" class="font-semibold text-sm text-slate-700">เลือกสถาบันเกษตรกร:</label>
+              <select id="institutionSelect69" onchange="updateInstitutionChart69()"></select>
+            </div>
+            <div class="chart-container-m2"><canvas id="institutionChart69" class="shadow-canvas"></canvas></div>
+          </div>
+          <div class="bg-white rounded-xl p-5 border border-slate-200 shadow-sm">
+            <h3 class="font-bold text-emerald-900 text-base mb-3"><i class="fa-solid fa-chart-line mr-1.5 text-emerald-600"></i> กราฟ Trend จำนวนสมาชิกสามัญและสมทบรายแห่ง ปีงบ 70</h3>
+            <div class="select-box-m2">
+              <label for="institutionSelect70" class="font-semibold text-sm text-slate-700">เลือกสถาบันเกษตรกร:</label>
+              <select id="institutionSelect70" onchange="updateInstitutionChart70()"></select>
+            </div>
+            <div class="chart-container-m2"><canvas id="institutionChart70" class="shadow-canvas"></canvas></div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="bg-white rounded-xl p-5 border border-slate-200 shadow-sm">
+            <h3 class="font-bold text-emerald-900 text-base mb-3"><i class="fa-solid fa-chart-column mr-1.5 text-sky-600"></i> กราฟ Trend จำนวนสมาชิกภาพรวมรายเดือน ปีงบ 69</h3>
+            <div class="chart-container-m2"><canvas id="barChart69" class="shadow-canvas"></canvas></div>
+          </div>
+          <div class="bg-white rounded-xl p-5 border border-slate-200 shadow-sm">
+            <h3 class="font-bold text-emerald-900 text-base mb-3"><i class="fa-solid fa-chart-column mr-1.5 text-purple-600"></i> กราฟ Trend จำนวนสมาชิกภาพรวมรายเดือน ปีงบ 70</h3>
+            <div class="chart-container-m2"><canvas id="barChart70" class="shadow-canvas"></canvas></div>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-xl p-5 border border-slate-200 shadow-sm">
+          <h3 class="font-bold text-emerald-900 text-base mb-3"><i class="fa-solid fa-chart-pie mr-1.5 text-amber-600"></i> กราฟแสดงส่วนร่วมสามัญร้อยละ (%) รายแห่ง (เดือนที่รายงานล่าสุด)</h3>
+          <div class="select-box-m2">
+            <label for="pctPieSelect" class="font-semibold text-sm text-slate-700">เลือกสถาบันเกษตรกร:</label>
+            <select id="pctPieSelect" onchange="updatePctPieChart()"></select>
+            <span id="pctPieLatestMeta" class="meta-pill"><i class="fa-regular fa-calendar-check text-emerald-600"></i> เดือนที่รายงานล่าสุด: -</span>
+          </div>
+          <div class="chart-container-m2"><canvas id="pctPieChart" class="shadow-canvas"></canvas></div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="bg-white rounded-xl p-5 border border-slate-200 shadow-sm">
+            <h3 class="font-bold text-emerald-900 text-base mb-3"><i class="fa-solid fa-ranking-star mr-1.5 text-rose-500"></i> กราฟส่วนร่วมสามัญของสหกรณ์ ร้อยละ (%) รายแห่งสูงสุด</h3>
+            <div class="chart-container-m2"><canvas id="coopPctRankChart" class="shadow-canvas"></canvas></div>
+          </div>
+          <div class="bg-white rounded-xl p-5 border border-slate-200 shadow-sm">
+            <h3 class="font-bold text-emerald-900 text-base mb-3"><i class="fa-solid fa-ranking-star mr-1.5 text-slate-600"></i> กราฟส่วนร่วมสามัญของกลุ่มเกษตรกร ร้อยละ (%) รายแห่งสูงสุด</h3>
+            <div class="chart-container-m2"><canvas id="groupPctRankChart" class="shadow-canvas"></canvas></div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="bg-white rounded-xl p-5 border border-slate-200 shadow-sm">
+            <h3 class="font-bold text-emerald-900 text-base mb-3"><i class="fa-solid fa-chart-area mr-1.5 text-purple-600"></i> กราฟ Trend ส่วนร่วมสามัญร้อยละ (%) รายแห่ง ปีงบ 69</h3>
+            <div class="select-box-m2">
+              <label for="percentSelect69" class="font-semibold text-sm text-slate-700">เลือกสถาบันเกษตรกร:</label>
+              <select id="percentSelect69" onchange="updatePercentChart69()"></select>
+            </div>
+            <div class="chart-container-m2"><canvas id="percentChart69" class="shadow-canvas"></canvas></div>
+          </div>
+          <div class="bg-white rounded-xl p-5 border border-slate-200 shadow-sm">
+            <h3 class="font-bold text-emerald-900 text-base mb-3"><i class="fa-solid fa-chart-area mr-1.5 text-pink-600"></i> กราฟ Trend ส่วนร่วมสามัญร้อยละ (%) รายแห่ง ปีงบ 70</h3>
+            <div class="select-box-m2">
+              <label for="percentSelect70" class="font-semibold text-sm text-slate-700">เลือกสถาบันเกษตรกร:</label>
+              <select id="percentSelect70" onchange="updatePercentChart70()"></select>
+            </div>
+            <div class="chart-container-m2"><canvas id="percentChart70" class="shadow-canvas"></canvas></div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="bg-white rounded-xl p-5 border border-slate-200 shadow-sm">
+            <h3 class="font-bold text-emerald-900 text-base mb-3"><i class="fa-solid fa-chart-line mr-1.5 text-emerald-600"></i> ค่าเฉลี่ยร้อยละ (%) Trend การร่วมดำเนินธุรกิจ ปีงบ 69</h3>
+            <div class="chart-container-m2"><canvas id="lineChart69" class="shadow-canvas"></canvas></div>
+          </div>
+          <div class="bg-white rounded-xl p-5 border border-slate-200 shadow-sm">
+            <h3 class="font-bold text-emerald-900 text-base mb-3"><i class="fa-solid fa-chart-line mr-1.5 text-amber-500"></i> ค่าเฉลี่ยร้อยละ (%) Trend การร่วมดำเนินธุรกิจ ปีงบ 70</h3>
+            <div class="chart-container-m2"><canvas id="lineChart70" class="shadow-canvas"></canvas></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- mtab2..mtab5 -->
+      <div id="mtab2" class="member-tab-content bg-white rounded-xl p-5 border border-slate-200 shadow-sm">
+        <h3 class="font-bold text-emerald-900 text-base mb-4"><i class="fa-solid fa-file-invoice mr-1.5 text-emerald-600"></i> ข้อมูลสมาชิกสามัญและสมทบ รายแห่ง ปีงบประมาณ 2569</h3>
+        <div class="overflow-x-auto max-h-[620px]">
+          <table id="tableMember69" class="m2-table w-full border-collapse text-xs">
+            <thead>
+              <tr>
+                <th rowspan="2">ลำดับ</th><th rowspan="2">สถาบันเกษตรกร</th><th rowspan="2">ประเภท</th><th rowspan="2">ปีบัญชี</th>
+                <th colspan="3" style="background:#e0f2fe;">ต.ค. 68</th><th colspan="3" style="background:#e0f2fe;">พ.ย. 68</th>
+                <th colspan="3" style="background:#e0f2fe;">ธ.ค. 68</th><th colspan="3" style="background:#e0f2fe;">ม.ค. 69</th>
+                <th colspan="3" style="background:#e0f2fe;">ก.พ. 69</th><th colspan="3" style="background:#e0f2fe;">มี.ค. 69</th>
+                <th colspan="3" style="background:#e0f2fe;">เม.ย. 69</th><th colspan="3" style="background:#e0f2fe;">พ.ค. 69</th>
+                <th colspan="3" style="background:#e0f2fe;">มิ.ย. 69</th><th colspan="3" style="background:#e0f2fe;">ก.ค. 69</th>
+                <th colspan="3" style="background:#e0f2fe;">ส.ค. 69</th><th colspan="3" style="background:#e0f2fe;">ก.ย. 69</th>
+              </tr>
+              <tr>
+                <th>สามัญ</th><th>สมทบ</th><th>รวม</th><th>สามัญ</th><th>สมทบ</th><th>รวม</th><th>สามัญ</th><th>สมทบ</th><th>รวม</th><th>สามัญ</th><th>สมทบ</th><th>รวม</th><th>สามัญ</th><th>สมทบ</th><th>รวม</th><th>สามัญ</th><th>สมทบ</th><th>รวม</th><th>สามัญ</th><th>สมทบ</th><th>รวม</th><th>สามัญ</th><th>สมทบ</th><th>รวม</th><th>สามัญ</th><th>สมทบ</th><th>รวม</th><th>สามัญ</th><th>สมทบ</th><th>รวม</th><th>สามัญ</th><th>สมทบ</th><th>รวม</th><th>สามัญ</th><th>สมทบ</th><th>รวม</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="mtab3" class="member-tab-content bg-white rounded-xl p-5 border border-slate-200 shadow-sm">
+        <h3 class="font-bold text-emerald-900 text-base mb-4"><i class="fa-solid fa-file-invoice mr-1.5 text-emerald-600"></i> ข้อมูลสมาชิกสามัญและสมทบ รายแห่ง ปีงบประมาณ 2570</h3>
+        <div class="overflow-x-auto max-h-[620px]">
+          <table id="tableMember70" class="m2-table w-full border-collapse text-xs">
+            <thead>
+              <tr>
+                <th rowspan="2">ลำดับ</th><th rowspan="2">สถาบันเกษตรกร</th><th rowspan="2">ประเภท</th><th rowspan="2">ปีบัญชี</th>
+                <th colspan="3" style="background:#dcfce7;">ต.ค. 69</th><th colspan="3" style="background:#dcfce7;">พ.ย. 69</th>
+                <th colspan="3" style="background:#dcfce7;">ธ.ค. 69</th><th colspan="3" style="background:#dcfce7;">ม.ค. 70</th>
+                <th colspan="3" style="background:#dcfce7;">ก.พ. 70</th><th colspan="3" style="background:#dcfce7;">มี.ค. 70</th>
+                <th colspan="3" style="background:#dcfce7;">เม.ย. 70</th><th colspan="3" style="background:#dcfce7;">พ.ค. 70</th>
+                <th colspan="3" style="background:#dcfce7;">มิ.ย. 70</th><th colspan="3" style="background:#dcfce7;">ก.ค. 70</th>
+                <th colspan="3" style="background:#dcfce7;">ส.ค. 70</th><th colspan="3" style="background:#dcfce7;">ก.ย. 70</th>
+              </tr>
+              <tr>
+                <th>สามัญ</th><th>สมทบ</th><th>รวม</th><th>สามัญ</th><th>สมทบ</th><th>รวม</th><th>สามัญ</th><th>สมทบ</th><th>รวม</th><th>สามัญ</th><th>สมทบ</th><th>รวม</th><th>สามัญ</th><th>สมทบ</th><th>รวม</th><th>สามัญ</th><th>สมทบ</th><th>รวม</th><th>สามัญ</th><th>สมทบ</th><th>รวม</th><th>สามัญ</th><th>สมทบ</th><th>รวม</th><th>สามัญ</th><th>สมทบ</th><th>รวม</th><th>สามัญ</th><th>สมทบ</th><th>รวม</th><th>สามัญ</th><th>สมทบ</th><th>รวม</th><th>สามัญ</th><th>สมทบ</th><th>รวม</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="mtab4" class="member-tab-content bg-white rounded-xl p-5 border border-slate-200 shadow-sm">
+        <h3 class="font-bold text-emerald-900 text-base mb-4"><i class="fa-solid fa-chart-pie mr-1.5 text-emerald-600"></i> ข้อมูลสมาชิก "สามัญ" ร่วมดำเนินธุรกิจร้อยละ (%) - ปีงบประมาณ 2569</h3>
+        <div class="overflow-x-auto max-h-[620px]">
+          <table id="tablePercent69" class="m2-table w-full border-collapse text-xs">
+            <thead>
+              <tr>
+                <th>ที่</th><th>สถาบัน</th><th>ประเภท</th><th>ปีบัญชี</th><th>สามัญปัจจุบัน</th>
+                <th>ต.ค.68</th><th>พ.ย.68</th><th>ธ.ค.68</th><th>ม.ค.69</th><th>ก.พ.69</th><th>มี.ค.69</th>
+                <th>เม.ย.69</th><th>พ.ค.69</th><th>มิ.ย.69</th><th>ก.ค.69</th><th>ส.ค.69</th><th>ก.ย.69</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="mtab5" class="member-tab-content bg-white rounded-xl p-5 border border-slate-200 shadow-sm">
+        <h3 class="font-bold text-emerald-900 text-base mb-4"><i class="fa-solid fa-chart-pie mr-1.5 text-emerald-600"></i> ข้อมูลสมาชิก "สามัญ" ร่วมดำเนินธุรกิจร้อยละ (%) - ปีงบประมาณ 2570</h3>
+        <div class="overflow-x-auto max-h-[620px]">
+          <table id="tablePercent70" class="m2-table w-full border-collapse text-xs">
+            <thead>
+              <tr>
+                <th>ที่</th><th>สถาบัน</th><th>ประเภท</th><th>ปีบัญชี</th><th>สามัญปัจจุบัน</th>
+                <th>ต.ค.69</th><th>พ.ย.69</th><th>ธ.ค.69</th><th>ม.ค.70</th><th>ก.พ.70</th><th>มี.ค.70</th>
+                <th>เม.ย.70</th><th>พ.ค.70</th><th>มิ.ย.70</th><th>ก.ค.70</th><th>ส.ค.70</th><th>ก.ย.70</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-6 text-center text-xs text-slate-500 border-t border-slate-200 mt-8">
+    กลุ่มส่งเสริมสหกรณ์ 6 สำนักงานสหกรณ์จังหวัดสุรินทร์ กรมส่งเสริมสหกรณ์
+  </footer>
+
+  <!-- ==================== MODAL 1: INSTITUTION PROFILE CARD ==================== -->
+  <div id="profileModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-3xl w-full max-h-[90vh] overflow-hidden shadow-2xl flex flex-col">
+      <div class="cpd-gradient text-white px-6 py-4 flex items-center justify-between">
+        <div>
+          <span id="modalCategory" class="text-xs bg-yellow-400 text-emerald-950 font-bold px-2.5 py-0.5 rounded-full">ประเภท</span>
+          <h3 id="modalTitle" class="text-xl font-bold mt-1">ชื่อสถาบัน</h3>
+        </div>
+        <button onclick="closeModal()" class="p-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-white transition">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div id="modalBody" class="p-6 overflow-y-auto space-y-5 text-sm"></div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 2: OWNER AUTHENTICATION ==================== -->
+  <div id="ownerAuthModal" class="fixed inset-0 bg-slate-900/65 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full overflow-hidden shadow-2xl border border-slate-200">
+      <div class="cpd-gradient text-white px-6 py-4 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <i class="fa-solid fa-shield-halved text-yellow-300 text-lg"></i>
+          <h3 class="text-base font-bold">ยืนยันตัวตนเจ้าของข้อมูล</h3>
+        </div>
+        <button onclick="closeAuthModal()" class="text-white/80 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+      <form onsubmit="verifyOwnerPasscode(event)" class="p-6 space-y-4 text-sm">
+        <p class="text-slate-600 text-xs leading-relaxed">
+          โหมดแก้ไข นำเข้า และส่งออกฐานข้อมูล สงวนสิทธิ์เฉพาะ <strong>เจ้าของข้อมูล (กลุ่มส่งเสริมสหกรณ์ 6)</strong> เท่านั้น เพื่อป้องกันการแก้ไขโดยไม่ได้รับอนุญาต
+        </p>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">รหัสผ่านเจ้าของข้อมูล</label>
+          <input type="password" id="ownerPassInput" required placeholder="กรอกรหัสผ่านเจ้าของข้อมูล..."
+            class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+          <p id="authErrorMsg" class="text-xs text-rose-600 mt-1 hidden">รหัสผ่านไม่ถูกต้อง กรุณาลองใหม่อีกครั้ง</p>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeAuthModal()" class="px-4 py-2 rounded-lg border border-slate-300 text-slate-700 text-xs font-medium hover:bg-slate-50">ยกเลิก</button>
+          <button type="submit" class="px-4 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold">เข้าสู่โหมดเจ้าของข้อมูล</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 3: DATA EDITOR / CSV-EXCEL IMPORT / EXPORT ==================== -->
+  <div id="dataEditorModal" class="fixed inset-0 bg-slate-900/70 backdrop-blur-xs z-50 hidden items-center justify-center p-3 sm:p-5">
+    <div class="bg-white rounded-2xl max-w-5xl w-full max-h-[92vh] overflow-hidden shadow-2xl flex flex-col border border-slate-200">
+      <div class="bg-slate-900 text-white px-6 py-4 flex items-center justify-between">
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="text-[11px] bg-yellow-400 text-slate-900 font-bold px-2 py-0.5 rounded-full">OWNER MODE</span>
+            <h3 class="text-lg font-bold">โหมดแก้ไขข้อมูล / นำเข้า-ส่งออกข้อมูล (Data Editor & CSV/JSON)</h3>
+          </div>
+          <p class="text-xs text-slate-300 mt-0.5">ปรับข้อมูล Profile หรือรายเดือนปีงบ 69–70 แล้วบันทึกเพื่ออัปเดต Dashboard ทันที</p>
+        </div>
+        <button onclick="closeEditorModal()" class="p-2 rounded-lg bg-white/10 hover:bg-white/20 text-white"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+
+      <!-- Editor Tabs -->
+      <div class="bg-slate-100 px-6 py-2.5 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs font-semibold">
+        <div class="flex flex-wrap gap-2">
+          <button id="edTabProfile" onclick="switchEditorTab('profile')" class="px-3 py-1.5 rounded-lg bg-emerald-700 text-white">1. ฟอร์มแก้ Profile รายสถาบัน</button>
+          <button id="edTabMonthly" onclick="switchEditorTab('monthly')" class="px-3 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-700 hover:bg-slate-50">2. ฟอร์มแก้รายเดือน (ปีงบ 69–70)</button>
+          <button id="edTabImportExport" onclick="switchEditorTab('io')" class="px-3 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-700 hover:bg-slate-50">3. นำเข้า Excel/CSV & ส่งออก JSON</button>
+        </div>
+        <button onclick="resetToDefaultData()" class="px-3 py-1.5 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100">
+          <i class="fa-solid fa-rotate-left mr-1"></i> คืนค่าเริ่มต้นทั้งหมด
+        </button>
+      </div>
+
+      <div class="p-6 overflow-y-auto space-y-5 flex-1 text-sm">
+        <!-- EDITOR TAB 1: PROFILE FORM -->
+        <div id="editorPaneProfile" class="space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3 bg-emerald-50/70 p-3.5 rounded-xl border border-emerald-200">
+            <div class="flex items-center gap-2">
+              <label class="font-semibold text-emerald-950 text-xs">เลือกสถาบันเกษตรกร:</label>
+              <select id="editProfileInstSelect" onchange="loadProfileForm()" class="border border-emerald-300 rounded-lg px-3 py-1.5 bg-white text-xs font-semibold"></select>
+            </div>
+            <span class="text-xs text-emerald-800">หมายเหตุ: ช่อง "ส่วนร่วม" กรอกเป็นทศนิยม เช่น <code>0.8814</code> (= 88.14%)</span>
+          </div>
+          <div id="profileEditFieldsGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3"></div>
+          <div class="flex justify-end gap-2 pt-3 border-t border-slate-200">
+            <button onclick="saveProfileForm()" class="px-5 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-semibold text-xs flex items-center gap-1.5">
+              <i class="fa-solid fa-floppy-disk"></i> บันทึกข้อมูล Profile และอัปเดตกราฟ
+            </button>
+          </div>
+        </div>
+
+        <!-- EDITOR TAB 2: MONTHLY FORM -->
+        <div id="editorPaneMonthly" class="hidden space-y-4">
+          <div class="flex flex-wrap items-center gap-3 bg-sky-50/80 p-3.5 rounded-xl border border-sky-200">
+            <label class="font-semibold text-slate-800 text-xs">สถาบัน:</label>
+            <select id="editMonthlyInstSelect" onchange="loadMonthlyForm()" class="border border-slate-300 rounded-lg px-3 py-1.5 bg-white text-xs font-semibold"></select>
+
+            <label class="font-semibold text-slate-800 text-xs ml-2">ปีงบประมาณ:</label>
+            <select id="editMonthlyFySelect" onchange="loadMonthlyForm()" class="border border-slate-300 rounded-lg px-3 py-1.5 bg-white text-xs font-semibold">
+              <option value="69">ปีงบประมาณ 2569 (ต.ค.68 – ก.ย.69)</option>
+              <option value="70">ปีงบประมาณ 2570 (ต.ค.69 – ก.ย.70)</option>
+            </select>
+          </div>
+
+          <div class="overflow-x-auto border border-slate-200 rounded-xl">
+            <table class="w-full text-xs border-collapse">
+              <thead class="bg-slate-100 text-slate-700">
+                <tr>
+                  <th class="py-2 px-3 text-left">เดือน</th>
+                  <th class="py-2 px-3 text-center">สมาชิกสามัญ (คน)</th>
+                  <th class="py-2 px-3 text-center">สมาชิกสมทบ (คน)</th>
+                  <th class="py-2 px-3 text-center">รวมสมาชิก (อัตโนมัติ)</th>
+                  <th class="py-2 px-3 text-center">ส่วนร่วมสามัญ (%)</th>
+                </tr>
+              </thead>
+              <tbody id="monthlyEditTableBody" class="divide-y divide-slate-200"></tbody>
+            </table>
+          </div>
+
+          <div class="flex justify-end gap-2 pt-3 border-t border-slate-200">
+            <button onclick="saveMonthlyForm()" class="px-5 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-semibold text-xs flex items-center gap-1.5">
+              <i class="fa-solid fa-floppy-disk"></i> บันทึกข้อมูลรายเดือนและอัปเดตกราฟ
+            </button>
+          </div>
+        </div>
+
+        <!-- EDITOR TAB 3: EXCEL / CSV IMPORT & JSON EXPORT -->
+        <div id="editorPaneIO" class="hidden space-y-5">
+          <div class="bg-amber-50/70 border border-amber-200 rounded-xl p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h4 class="font-bold text-amber-950 text-sm"><i class="fa-solid fa-file-import mr-1.5"></i> นำเข้าข้อมูล Profile จาก Excel (วางข้อมูล) หรือไฟล์ CSV</h4>
+              <label class="px-3 py-1.5 rounded-lg bg-white border border-amber-300 text-amber-900 text-xs font-semibold cursor-pointer hover:bg-amber-100">
+                <i class="fa-solid fa-upload mr-1"></i> เลือกไฟล์ .CSV
+                <input type="file" id="csvFileInput" accept=".csv,.txt" onchange="handleCSVFileUpload(event)" class="hidden">
+              </label>
+            </div>
+            <p class="text-xs text-slate-600">
+              วางข้อมูลที่คัดลอกจาก Excel หรือ CSV โดยคอลัมน์แรกคือ <strong>ชื่อสถาบัน</strong> (ตรงกับชื่อในระบบ) ตามด้วยหัวคอลัมน์ เช่น <code>สมาชิก</code>, <code>ส่วนร่วม</code>, <code>ปริมาณธุรกิจ</code>, <code>สินทรัพย์</code>, <code>กำไร (ขาดทุน) สุทธิ</code>, <code>ความเข้มแข็ง</code>
+            </p>
+            <textarea id="excelPasteArea" rows="6" placeholder="วางข้อมูลจาก Excel หรือ CSV ที่นี่..."
+              class="w-full border border-slate-300 rounded-lg p-3 text-xs font-mono bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span id="importFeedback" class="text-xs text-slate-600"></span>
+              <button onclick="importFromPasteText()" class="px-4 py-2 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-semibold text-xs">
+                นำเข้าข้อมูลและอัปเดต Dashboard
+              </button>
+            </div>
+          </div>
+
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h4 class="font-bold text-slate-800 text-sm"><i class="fa-solid fa-code mr-1.5 text-emerald-700"></i> ส่งออกข้อมูล JSON / โค้ดสำรองสำหรับแจกจ่าย</h4>
+              <div class="flex flex-wrap gap-2">
+                <button onclick="downloadJSONBackup()" class="px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold">
+                  <i class="fa-solid fa-download mr-1"></i> ดาวน์โหลดไฟล์ .JSON
+                </button>
+                <button onclick="copyDatasetCode()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-900 text-yellow-300 text-xs font-semibold">
+                  <i class="fa-solid fa-copy mr-1"></i> คัดลอกชุดข้อมูลปัจจุบัน
+                </button>
+              </div>
+            </div>
+            <textarea id="jsonExportPreview" rows="6" readonly class="w-full border border-slate-300 rounded-lg p-3 text-[11px] font-mono bg-white text-slate-700"></textarea>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== UNIFIED JAVASCRIPT LOGIC ==================== -->
+  <script>
+    // =========================================================================
+    // OWNER AUTHENTICATION CONFIG (เปลี่ยนรหัสผ่านเจ้าของข้อมูลได้ที่นี่)
+    // =========================================================================
+    const OWNER_PASSCODE = "kss6-admin";
+    const STORAGE_KEY_PROFILE = "kss6_profile_data_v1";
+    const STORAGE_KEY_MONTHLY = "kss6_monthly_data_v1";
+    const SESSION_KEY_OWNER = "kss6_owner_unlocked";
+
+    let isOwnerUnlocked = sessionStorage.getItem(SESSION_KEY_OWNER) === "true";
+
+    function updateOwnerUI() {
+      const badge = document.getElementById('ownerStatusBadge');
+      const btnText = document.getElementById('ownerBtnText');
+      const btnIcon = document.getElementById('ownerBtnIcon');
+
+      if (isOwnerUnlocked) {
+        badge.className = "text-[11px] px-2 py-0.5 rounded-full bg-yellow-400 text-emerald-950 font-bold";
+        badge.innerHTML = `<i class="fa-solid fa-unlock mr-1"></i> โหมดเจ้าของข้อมูล (ปลดล็อกแล้ว)`;
+        btnText.textContent = "เปิดโหมดแก้ไข/นำเข้า";
+        btnIcon.className = "fa-solid fa-pen-to-square";
+      } else {
+        badge.className = "text-[11px] px-2 py-0.5 rounded-full bg-white/15 text-emerald-100 border border-white/20";
+        badge.innerHTML = `<i class="fa-solid fa-lock mr-1"></i> โหมดอ่านอย่างเดียว (ผู้เยี่ยมชม)`;
+        btnText.textContent = "โหมดเจ้าของข้อมูล (แก้ไข/นำเข้า)";
+        btnIcon.className = "fa-solid fa-key";
+      }
+    }
+
+    function handleOwnerButtonClick() {
+      if (isOwnerUnlocked) {
+        openEditorModal();
+      } else {
+        document.getElementById('authErrorMsg').classList.add('hidden');
+        document.getElementById('ownerPassInput').value = "";
+        const m = document.getElementById('ownerAuthModal');
+        m.classList.remove('hidden');
+        m.classList.add('flex');
+        setTimeout(() => document.getElementById('ownerPassInput').focus(), 80);
+      }
+    }
+
+    function closeAuthModal() {
+      const m = document.getElementById('ownerAuthModal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    function verifyOwnerPasscode(e) {
+      e.preventDefault();
+      const inputVal = document.getElementById('ownerPassInput').value;
+      if (inputVal === OWNER_PASSCODE) {
+        isOwnerUnlocked = true;
+        sessionStorage.setItem(SESSION_KEY_OWNER, "true");
+        updateOwnerUI();
+        closeAuthModal();
+        openEditorModal();
+      } else {
+        document.getElementById('authErrorMsg').classList.remove('hidden');
+      }
+    }
+
+    // =========================================================================
+    // MAIN MODULE SWITCHER (Profile vs Member)
+    // =========================================================================
+    let m2ChartsInitialized = false;
+
+    function switchMainModule(mod) {
+      const modProfile = document.getElementById('module-profile');
+      const modMember = document.getElementById('module-member');
+      const btnProfile = document.getElementById('btnModuleProfile');
+      const btnMember = document.getElementById('btnModuleMember');
+
+      if (mod === 'profile') {
+        modProfile.classList.remove('hidden');
+        modMember.classList.add('hidden');
+        btnProfile.className = "px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-2 bg-yellow-400 text-emerald-950 shadow";
+        btnMember.className = "px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-2 text-white hover:bg-white/15";
+        applyGlobalFilters();
+      } else {
+        modProfile.classList.add('hidden');
+        modMember.classList.remove('hidden');
+        btnMember.className = "px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-2 bg-yellow-400 text-emerald-950 shadow";
+        btnProfile.className = "px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-2 text-white hover:bg-white/15";
+
+        if (!m2ChartsInitialized) {
+          initModule2();
+          m2ChartsInitialized = true;
+        } else {
+          refreshModule2All();
+        }
+      }
+      lucide.createIcons();
+    }
+
+    // =========================================================================
+    // DEFAULT DATA: MODULE 1 (profile กสส.6) & MODULE 2 (สมาชิกและส่วนร่วม 69–70)
+    // =========================================================================
+    const defaultRawData = [
+      {
+        id: 1, name: "สกก.รัตนบุรี จก.", groupType: "COOP",
+        "ประเภท": "สก.เกษตร", "ปีที่จัดตั้ง": 2513, "ปีบัญชี": "31/03/2026", "ขนาด": "ใหญ่พิเศษ", "สถานะ": "Active",
+        "ศักยภาพ": "เข้มแข็ง", "ความเข้มแข็ง": "ชั้น 1", "สภาพปัญหา": "-", "จำนวนระเบียบ": 40,
+        "สมาชิก": 1968, "กรรมการ": 15, "เจ้าหน้าที่": 27, "ผู้ตรวจสอบกิจการ": 2, "กลุ่มสมาชิก": 77, "กลุ่มอาชีพ": 0,
+        "จำนวนธุรกิจ": 6, "ผลผลิตหลัก": "ข้าวเปลือก", "อุปกรณ์การตลาด": 5, "แหล่งเงินกู้ภายนอก": "ธกส./กพส.",
+        "วงเงินกู้ยืมประจำปี": 500000000, "เครือข่ายการเงิน": 1, "เครือข่ายสินค้า": 4,
+        "ปริมาณธุรกิจ": 310000000, "ส่วนร่วม": 1.0,
+        "ทุนดำเนินงาน": 277850883.69, "สินทรัพย์": 277850883.69, "หนี้สิน": 143980123.92,
+        "ทุน": 133870759.77, "ทุนเรือนหุ้น": 79875770, "ทุนสำรอง": 32006382.63, "กำไร (ขาดทุน) สุทธิ": 774675.73,
+        "แผนกลยุทธ์": "3 ปี", "ระดับควบคุมภายใน": "ดี", "ข้อบกพร่อง": "ไม่มี"
+      },
+      {
+        id: 2, name: "สกก.สนม จก.", groupType: "COOP",
+        "ประเภท": "สก.เกษตร", "ปีที่จัดตั้ง": 2519, "ปีบัญชี": "31/03/2026", "ขนาด": "ใหญ่มาก", "สถานะ": "Active",
+        "ศักยภาพ": "เข้มแข็ง", "ความเข้มแข็ง": "ชั้น 1", "สภาพปัญหา": "-", "จำนวนระเบียบ": "รอ",
+        "สมาชิก": 2120, "กรรมการ": 9, "เจ้าหน้าที่": 9, "ผู้ตรวจสอบกิจการ": 1, "กลุ่มสมาชิก": 66, "กลุ่มอาชีพ": 0,
+        "จำนวนธุรกิจ": 4, "ผลผลิตหลัก": "ข้าวเปลือก", "อุปกรณ์การตลาด": 3, "แหล่งเงินกู้ภายนอก": "ธกส./กพส.",
+        "วงเงินกู้ยืมประจำปี": 200000000, "เครือข่ายการเงิน": 1, "เครือข่ายสินค้า": 0,
+        "ปริมาณธุรกิจ": 146271554.08, "ส่วนร่วม": 0.8,
+        "ทุนดำเนินงาน": 116159236.15, "สินทรัพย์": 116159236.15, "หนี้สิน": 41920763.37,
+        "ทุน": 74238472.78, "ทุนเรือนหุ้น": 27368960, "ทุนสำรอง": 31348670.72, "กำไร (ขาดทุน) สุทธิ": 4600921.63,
+        "แผนกลยุทธ์": "3 ปี", "ระดับควบคุมภายใน": "ดี", "ข้อบกพร่อง": "ไม่มี"
+      },
+      {
+        id: 3, name: "สกก.ดอนแรด จก.", groupType: "COOP",
+        "ประเภท": "สก.เกษตร", "ปีที่จัดตั้ง": 2558, "ปีบัญชี": "31/01/2026", "ขนาด": "ใหญ่", "สถานะ": "Active",
+        "ศักยภาพ": "กำลังพัฒนา", "ความเข้มแข็ง": "ชั้น 2", "สภาพปัญหา": "ลูกหนี้ค้าง", "จำนวนระเบียบ": "รอ",
+        "สมาชิก": 58, "กรรมการ": 9, "เจ้าหน้าที่": 0, "ผู้ตรวจสอบกิจการ": 1, "กลุ่มสมาชิก": 0, "กลุ่มอาชีพ": 0,
+        "จำนวนธุรกิจ": 2, "ผลผลิตหลัก": "ข้าวเปลือก", "อุปกรณ์การตลาด": 0, "แหล่งเงินกู้ภายนอก": "กพส.",
+        "วงเงินกู้ยืมประจำปี": 3000000, "เครือข่ายการเงิน": 0, "เครือข่ายสินค้า": 0,
+        "ปริมาณธุรกิจ": 2431024.04, "ส่วนร่วม": 0.8814,
+        "ทุนดำเนินงาน": 3022338.71, "สินทรัพย์": 3022338.71, "หนี้สิน": 2027862.18,
+        "ทุน": 994476.53, "ทุนเรือนหุ้น": 801320, "ทุนสำรอง": 137888.36, "กำไร (ขาดทุน) สุทธิ": 27068.17,
+        "แผนกลยุทธ์": "3 ปี", "ระดับควบคุมภายใน": "พอใช้", "ข้อบกพร่อง": "ไม่มี"
+      },
+      {
+        id: 4, name: "สก.โคนมรัตนบุรี จก.", groupType: "COOP",
+        "ประเภท": "สก.เกษตร", "ปีที่จัดตั้ง": 2537, "ปีบัญชี": "31/12/2026", "ขนาด": "ใหญ่", "สถานะ": "Active",
+        "ศักยภาพ": "กำลังพัฒนา", "ความเข้มแข็ง": "ชั้น 2", "สภาพปัญหา": "ลูกหนี้ค้าง/ขาดทุนสะสม", "จำนวนระเบียบ": "รอ",
+        "สมาชิก": 73, "กรรมการ": 9, "เจ้าหน้าที่": 2, "ผู้ตรวจสอบกิจการ": 1, "กลุ่มสมาชิก": 0, "กลุ่มอาชีพ": 0,
+        "จำนวนธุรกิจ": 4, "ผลผลิตหลัก": "น้ำนมดิบ", "อุปกรณ์การตลาด": 3, "แหล่งเงินกู้ภายนอก": "กพส.",
+        "วงเงินกู้ยืมประจำปี": 4800000, "เครือข่ายการเงิน": 0, "เครือข่ายสินค้า": 3,
+        "ปริมาณธุรกิจ": 25270047.74, "ส่วนร่วม": 0.7031,
+        "ทุนดำเนินงาน": 6740304.73, "สินทรัพย์": 6740304.73, "หนี้สิน": 4303969.32,
+        "ทุน": 2436335.41, "ทุนเรือนหุ้น": 8654190, "ทุนสำรอง": -7966205.08, "กำไร (ขาดทุน) สุทธิ": 550952.76,
+        "แผนกลยุทธ์": "3 ปี", "ระดับควบคุมภายใน": "พอใช้", "ข้อบกพร่อง": "ไม่มี"
+      },
+      {
+        id: 5, name: "สก.โคเนื้อฯยางสว่าง จก.", groupType: "COOP",
+        "ประเภท": "สก.เกษตร", "ปีที่จัดตั้ง": 2558, "ปีบัญชี": "30/09/2026", "ขนาด": "ใหญ่", "สถานะ": "Active",
+        "ศักยภาพ": "กำลังพัฒนา", "ความเข้มแข็ง": "ชั้น 2", "สภาพปัญหา": "ลูกหนี้ค้าง", "จำนวนระเบียบ": "รอ",
+        "สมาชิก": 111, "กรรมการ": 11, "เจ้าหน้าที่": 0, "ผู้ตรวจสอบกิจการ": 1, "กลุ่มสมาชิก": 0, "กลุ่มอาชีพ": 0,
+        "จำนวนธุรกิจ": 3, "ผลผลิตหลัก": "โคเนื้อ", "อุปกรณ์การตลาด": 0, "แหล่งเงินกู้ภายนอก": "กพส.",
+        "วงเงินกู้ยืมประจำปี": 7000000, "เครือข่ายการเงิน": 0, "เครือข่ายสินค้า": 0,
+        "ปริมาณธุรกิจ": 306455.61, "ส่วนร่วม": 1.0,
+        "ทุนดำเนินงาน": 4473545.81, "สินทรัพย์": 4473545.81, "หนี้สิน": 2801125.39,
+        "ทุน": 1672420.42, "ทุนเรือนหุ้น": 1182570, "ทุนสำรอง": 291157.91, "กำไร (ขาดทุน) สุทธิ": 161901.51,
+        "แผนกลยุทธ์": "3 ปี", "ระดับควบคุมภายใน": "พอใช้", "ข้อบกพร่อง": "ไม่มี"
+      },
+      {
+        id: 6, name: "สกบ.เดินรถรัตนบุรี จก.", groupType: "COOP",
+        "ประเภท": "สก.บริการ", "ปีที่จัดตั้ง": 2545, "ปีบัญชี": "31/12/2026", "ขนาด": "กลาง", "สถานะ": "Active",
+        "ศักยภาพ": "กำลังพัฒนา", "ความเข้มแข็ง": "ชั้น 3", "สภาพปัญหา": "ลูกหนี้ค้าง", "จำนวนระเบียบ": "รอ",
+        "สมาชิก": 14, "กรรมการ": 5, "เจ้าหน้าที่": 0, "ผู้ตรวจสอบกิจการ": 1, "กลุ่มสมาชิก": 0, "กลุ่มอาชีพ": 0,
+        "จำนวนธุรกิจ": 3, "ผลผลิตหลัก": "-", "อุปกรณ์การตลาด": 0, "แหล่งเงินกู้ภายนอก": "กพส.",
+        "วงเงินกู้ยืมประจำปี": 2500000, "เครือข่ายการเงิน": 0, "เครือข่ายสินค้า": 0,
+        "ปริมาณธุรกิจ": 1019574.94, "ส่วนร่วม": 0.9286,
+        "ทุนดำเนินงาน": 1351905.96, "สินทรัพย์": 1351905.96, "หนี้สิน": 538675.63,
+        "ทุน": 813230.33, "ทุนเรือนหุ้น": 481350, "ทุนสำรอง": 276531.06, "กำไร (ขาดทุน) สุทธิ": 5449.27,
+        "แผนกลยุทธ์": "3 ปี", "ระดับควบคุมภายใน": "พอใช้", "ข้อบกพร่อง": "ไม่มี"
+      },
+      {
+        id: 7, name: "สค.โนนนารายณ์ จก.", groupType: "COOP",
+        "ประเภท": "สก.เครดิตยูเนี่ยน", "ปีที่จัดตั้ง": 2555, "ปีบัญชี": "31/12/2026", "ขนาด": "กลาง", "สถานะ": "Active",
+        "ศักยภาพ": "กำลังพัฒนา", "ความเข้มแข็ง": "ชั้น 3", "สภาพปัญหา": "ลูกหนี้ค้าง/ขาดทุนสะสม", "จำนวนระเบียบ": "รอ",
+        "สมาชิก": 601, "กรรมการ": 9, "เจ้าหน้าที่": 1, "ผู้ตรวจสอบกิจการ": 1, "กลุ่มสมาชิก": 0, "กลุ่มอาชีพ": 0,
+        "จำนวนธุรกิจ": 2, "ผลผลิตหลัก": "-", "อุปกรณ์การตลาด": 0, "แหล่งเงินกู้ภายนอก": "ชุมนุมสค.",
+        "วงเงินกู้ยืมประจำปี": 10234813.53, "เครือข่ายการเงิน": 2, "เครือข่ายสินค้า": 0,
+        "ปริมาณธุรกิจ": 103540.82, "ส่วนร่วม": 0.4742,
+        "ทุนดำเนินงาน": 937074.99, "สินทรัพย์": 937074.99, "หนี้สิน": 11061372.45,
+        "ทุน": -10124297.46, "ทุนเรือนหุ้น": 3396600, "ทุนสำรอง": -13590897.46, "กำไร (ขาดทุน) สุทธิ": -599084.59,
+        "แผนกลยุทธ์": "3 ปี", "ระดับควบคุมภายใน": "พอใช้", "ข้อบกพร่อง": "ไม่มี"
+      },
+      {
+        id: 8, name: "ก.ทำนาสนม", groupType: "GROUP",
+        "ประเภท": "ก.ทำนา", "ปีที่จัดตั้ง": 2514, "ปีบัญชี": "31/03/2026", "ขนาด": "ใหญ่", "สถานะ": "Active",
+        "ศักยภาพ": "กำลังพัฒนา", "ความเข้มแข็ง": "ชั้น 2", "สภาพปัญหา": "ส่วนร่วมน้อย", "จำนวนระเบียบ": "รอ",
+        "สมาชิก": 39, "กรรมการ": 5, "เจ้าหน้าที่": 0, "ผู้ตรวจสอบกิจการ": 1, "กลุ่มสมาชิก": 0, "กลุ่มอาชีพ": 0,
+        "จำนวนธุรกิจ": 2, "ผลผลิตหลัก": "ข้าวเปลือก", "อุปกรณ์การตลาด": 0, "แหล่งเงินกู้ภายนอก": "กองทุน",
+        "วงเงินกู้ยืมประจำปี": 2000000, "เครือข่ายการเงิน": 0, "เครือข่ายสินค้า": 0,
+        "ปริมาณธุรกิจ": 241331.75, "ส่วนร่วม": 0.5385,
+        "ทุนดำเนินงาน": 761528.02, "สินทรัพย์": 761528.02, "หนี้สิน": 34593.15,
+        "ทุน": 726934.87, "ทุนเรือนหุ้น": 145250, "ทุนสำรอง": 409962.47, "กำไร (ขาดทุน) สุทธิ": 20894.83,
+        "แผนกลยุทธ์": "-", "ระดับควบคุมภายใน": "พอใช้", "ข้อบกพร่อง": "ไม่มี"
+      },
+      {
+        id: 9, name: "ก.ทำนาหนองอียอ", groupType: "GROUP",
+        "ประเภท": "ก.ทำนา", "ปีที่จัดตั้ง": 2545, "ปีบัญชี": "31/03/2026", "ขนาด": "ใหญ่", "สถานะ": "Active",
+        "ศักยภาพ": "กำลังพัฒนา", "ความเข้มแข็ง": "ชั้น 2", "สภาพปัญหา": "-", "จำนวนระเบียบ": "รอ",
+        "สมาชิก": 33, "กรรมการ": 5, "เจ้าหน้าที่": 0, "ผู้ตรวจสอบกิจการ": 1, "กลุ่มสมาชิก": 0, "กลุ่มอาชีพ": 0,
+        "จำนวนธุรกิจ": 2, "ผลผลิตหลัก": "ข้าวเปลือก", "อุปกรณ์การตลาด": 0, "แหล่งเงินกู้ภายนอก": "กองทุน",
+        "วงเงินกู้ยืมประจำปี": 1500000, "เครือข่ายการเงิน": 0, "เครือข่ายสินค้า": 0,
+        "ปริมาณธุรกิจ": 556475, "ส่วนร่วม": 1.0,
+        "ทุนดำเนินงาน": 460919.03, "สินทรัพย์": 460919.03, "หนี้สิน": 136626.14,
+        "ทุน": 324292.89, "ทุนเรือนหุ้น": 223510, "ทุนสำรอง": 84127.49, "กำไร (ขาดทุน) สุทธิ": 3111.59,
+        "แผนกลยุทธ์": "-", "ระดับควบคุมภายใน": "พอใช้", "ข้อบกพร่อง": "ไม่มี"
+      },
+      {
+        id: 10, name: "ก.ชาวสวนยางฯบ.นาดี", groupType: "GROUP",
+        "ประเภท": "ก.ทำสวน", "ปีที่จัดตั้ง": 2559, "ปีบัญชี": "30/04/2026", "ขนาด": "ใหญ่มาก", "สถานะ": "Active",
+        "ศักยภาพ": "กำลังพัฒนา", "ความเข้มแข็ง": "ชั้น 2", "สภาพปัญหา": "ส่วนร่วมน้อย", "จำนวนระเบียบ": "รอ",
+        "สมาชิก": 77, "กรรมการ": 7, "เจ้าหน้าที่": 0, "ผู้ตรวจสอบกิจการ": 1, "กลุ่มสมาชิก": 0, "กลุ่มอาชีพ": 0,
+        "จำนวนธุรกิจ": 3, "ผลผลิตหลัก": "ยางพารา", "อุปกรณ์การตลาด": 4, "แหล่งเงินกู้ภายนอก": "-",
+        "วงเงินกู้ยืมประจำปี": 1600000, "เครือข่ายการเงิน": 0, "เครือข่ายสินค้า": 0,
+        "ปริมาณธุรกิจ": 2785265, "ส่วนร่วม": 0.6883,
+        "ทุนดำเนินงาน": 870677.21, "สินทรัพย์": 870677.21, "หนี้สิน": 167130.24,
+        "ทุน": 703546.97, "ทุนเรือนหุ้น": 69900, "ทุนสำรอง": 321522.54, "กำไร (ขาดทุน) สุทธิ": 134274.43,
+        "แผนกลยุทธ์": "-", "ระดับควบคุมภายใน": "พอใช้", "ข้อบกพร่อง": "ไม่มี"
+      },
+      {
+        id: 11, name: "ก.ชาวสวนยางฯต.หนองระฆัง", groupType: "GROUP",
+        "ประเภท": "ก.ทำสวน", "ปีที่จัดตั้ง": 2559, "ปีบัญชี": "30/04/2026", "ขนาด": "ใหญ่มาก", "สถานะ": "Active",
+        "ศักยภาพ": "กำลังพัฒนา", "ความเข้มแข็ง": "ชั้น 3", "สภาพปัญหา": "-", "จำนวนระเบียบ": "รอ",
+        "สมาชิก": 69, "กรรมการ": 9, "เจ้าหน้าที่": 0, "ผู้ตรวจสอบกิจการ": 1, "กลุ่มสมาชิก": 0, "กลุ่มอาชีพ": 0,
+        "จำนวนธุรกิจ": 3, "ผลผลิตหลัก": "ยางพารา", "อุปกรณ์การตลาด": 5, "แหล่งเงินกู้ภายนอก": "-",
+        "วงเงินกู้ยืมประจำปี": 1100000, "เครือข่ายการเงิน": 0, "เครือข่ายสินค้า": 0,
+        "ปริมาณธุรกิจ": 5689257.7, "ส่วนร่วม": 0.7101,
+        "ทุนดำเนินงาน": 361131.56, "สินทรัพย์": 361131.56, "หนี้สิน": 70080.52,
+        "ทุน": 291051.04, "ทุนเรือนหุ้น": 88900, "ทุนสำรอง": 150115.6, "กำไร (ขาดทุน) สุทธิ": 30755.44,
+        "แผนกลยุทธ์": "-", "ระดับควบคุมภายใน": "พอใช้", "ข้อบกพร่อง": "ไม่มี"
+      },
+      {
+        id: 12, name: "ก.ทำสวนยางฯต.เบิด", groupType: "GROUP",
+        "ประเภท": "ก.ทำสวน", "ปีที่จัดตั้ง": 2561, "ปีบัญชี": "30/04/2026", "ขนาด": "ใหญ่พิเศษ", "สถานะ": "Active",
+        "ศักยภาพ": "เข้มแข็ง", "ความเข้มแข็ง": "ชั้น 2", "สภาพปัญหา": "-", "จำนวนระเบียบ": "รอ",
+        "สมาชิก": 114, "กรรมการ": 9, "เจ้าหน้าที่": 0, "ผู้ตรวจสอบกิจการ": 1, "กลุ่มสมาชิก": 0, "กลุ่มอาชีพ": 0,
+        "จำนวนธุรกิจ": 4, "ผลผลิตหลัก": "ยางพารา", "อุปกรณ์การตลาด": 4, "แหล่งเงินกู้ภายนอก": "กยท./กองทุน",
+        "วงเงินกู้ยืมประจำปี": 4400000, "เครือข่ายการเงิน": 0, "เครือข่ายสินค้า": 0,
+        "ปริมาณธุรกิจ": 22043047.68, "ส่วนร่วม": 0.7589,
+        "ทุนดำเนินงาน": 3526275.73, "สินทรัพย์": 3526275.73, "หนี้สิน": 2197310.08,
+        "ทุน": 1328965.65, "ทุนเรือนหุ้น": 529610, "ทุนสำรอง": 357068.9, "กำไร (ขาดทุน) สุทธิ": 221836.75,
+        "แผนกลยุทธ์": "-", "ระดับควบคุมภายใน": "ดี", "ข้อบกพร่อง": "ไม่มี"
+      },
+      {
+        id: 13, name: "ก.ทำสวนยางฯต.คำผง", groupType: "GROUP",
+        "ประเภท": "ก.ทำสวน", "ปีที่จัดตั้ง": 2560, "ปีบัญชี": "30/04/2026", "ขนาด": "ใหญ่พิเศษ", "สถานะ": "Active",
+        "ศักยภาพ": "เข้มแข็ง", "ความเข้มแข็ง": "ชั้น 2", "สภาพปัญหา": "-", "จำนวนระเบียบ": "รอ",
+        "สมาชิก": 155, "กรรมการ": 9, "เจ้าหน้าที่": 0, "ผู้ตรวจสอบกิจการ": 1, "กลุ่มสมาชิก": 0, "กลุ่มอาชีพ": 0,
+        "จำนวนธุรกิจ": 4, "ผลผลิตหลัก": "ยางพารา", "อุปกรณ์การตลาด": 4, "แหล่งเงินกู้ภายนอก": "กยท./กองทุน",
+        "วงเงินกู้ยืมประจำปี": 3100000, "เครือข่ายการเงิน": 0, "เครือข่ายสินค้า": 1,
+        "ปริมาณธุรกิจ": 14804496.73, "ส่วนร่วม": 0.7133,
+        "ทุนดำเนินงาน": 1308647.5, "สินทรัพย์": 1308647.5, "หนี้สิน": 331866.27,
+        "ทุน": 976781.23, "ทุนเรือนหุ้น": 252070, "ทุนสำรอง": 379729.2, "กำไร (ขาดทุน) สุทธิ": 113682.03,
+        "แผนกลยุทธ์": "-", "ระดับควบคุมภายใน": "ดี", "ข้อบกพร่อง": "ไม่มี"
+      },
+      {
+        id: 14, name: "ก.เลี้ยงสัตว์สนม", groupType: "GROUP",
+        "ประเภท": "ก.เลี้ยงสัตว์", "ปีที่จัดตั้ง": 2545, "ปีบัญชี": "30/06/2026", "ขนาด": "ใหญ่", "สถานะ": "Active",
+        "ศักยภาพ": "กำลังพัฒนา", "ความเข้มแข็ง": "ชั้น 2", "สภาพปัญหา": "-", "จำนวนระเบียบ": "รอ",
+        "สมาชิก": 42, "กรรมการ": 7, "เจ้าหน้าที่": 0, "ผู้ตรวจสอบกิจการ": 1, "กลุ่มสมาชิก": 0, "กลุ่มอาชีพ": 0,
+        "จำนวนธุรกิจ": 2, "ผลผลิตหลัก": "โค-กระบือ", "อุปกรณ์การตลาด": 0, "แหล่งเงินกู้ภายนอก": "กองทุน",
+        "วงเงินกู้ยืมประจำปี": 1000000, "เครือข่ายการเงิน": 0, "เครือข่ายสินค้า": 0,
+        "ปริมาณธุรกิจ": 1050798.72, "ส่วนร่วม": 1.0,
+        "ทุนดำเนินงาน": 1375266.29, "สินทรัพย์": 1375266.29, "หนี้สิน": 653301.7,
+        "ทุน": 721964.59, "ทุนเรือนหุ้น": 578850, "ทุนสำรอง": 105768.47, "กำไร (ขาดทุน) สุทธิ": 22736.12,
+        "แผนกลยุทธ์": "-", "ระดับควบคุมภายใน": "พอใช้", "ข้อบกพร่อง": "ไม่มี"
+      }
+    ];
+
+    const monthsFy69 = ['ต.ค.68', 'พ.ย.68', 'ธ.ค.68', 'ม.ค.69', 'ก.พ.69', 'มี.ค.69', 'เม.ย.69', 'พ.ค.69', 'มิ.ย.69', 'ก.ค.69', 'ส.ค.69', 'ก.ย.69'];
+    const monthsFy70 = ['ต.ค.69', 'พ.ย.69', 'ธ.ค.69', 'ม.ค.70', 'ก.พ.70', 'มี.ค.70', 'เม.ย.70', 'พ.ค.70', 'มิ.ย.70', 'ก.ค.70', 'ส.ค.70', 'ก.ย.70'];
+
+    const defaultInstitutions = [
+      { id: 1, name: "สกก.รัตนบุรี จก.", type: "สก.", fiscalEnd: "มี.ค.", currentSamun69: 1619, currentSamun70: 1676, samun69: [1676,1672,1670,1666,1666,1655,1640,1633,1628,1628,1626,1619], somtob69: [292,294,294,294,294,296,294,294,293,293,292,288], samun70: [1676,0,0,0,0,0,0,0,0,0,0,0], somtob70: [292,0,0,0,0,0,0,0,0,0,0,0], pct69: [99.11,99.34,97.72,97.96,97.96,98.61,100,100,100,100,100,100], pct70: [100,0,0,0,0,0,0,0,0,0,0,0] },
+      { id: 2, name: "สกก.สนม จก.", type: "สก.", fiscalEnd: "มี.ค.", currentSamun69: 1176, currentSamun70: 1176, samun69: [1190,1188,1186,1194,1194,1197,1192,1194,1191,1185,1182,1176], somtob69: [925,925,923,923,923,923,923,923,922,925,925,922], samun70: [0,0,0,0,0,0,0,0,0,0,0,0], somtob70: [0,0,0,0,0,0,0,0,0,0,0,0], pct69: [88.32,88.30,88.28,0,0,0,0,0,0,0,0,0], pct70: [0,0,0,0,0,0,0,0,0,0,0,0] },
+      { id: 3, name: "สกก.ดอนแรด จก.", type: "สก.", fiscalEnd: "ม.ค.", currentSamun69: 59, currentSamun70: 58, samun69: [62,62,62,62,62,62,62,59,59,59,59,59], somtob69: [0,0,0,0,0,0,0,0,0,0,0,0], samun70: [58,0,0,0,0,0,0,0,0,0,0,0], somtob70: [0,0,0,0,0,0,0,0,0,0,0,0], pct69: [88.71,88.71,88.71,88.71,88.71,88.71,88.71,88.14,88.14,88.14,88.14,88.14], pct70: [87.93,0,0,0,0,0,0,0,0,0,0,0] },
+      { id: 4, name: "สก.โคเนื้อสุรินทร์วากิวยางสว่าง จก.", type: "สก.", fiscalEnd: "ก.ย.", currentSamun69: 111, currentSamun70: 111, samun69: [111,111,111,111,111,111,111,111,111,111,111,111], somtob69: [0,0,0,0,0,0,0,0,0,0,0,0], samun70: [111,0,0,0,0,0,0,0,0,0,0,0], somtob70: [0,0,0,0,0,0,0,0,0,0,0,0], pct69: [100,100,100,100,100,100,100,100,100,100,100,100], pct70: [100,0,0,0,0,0,0,0,0,0,0,0] },
+      { id: 5, name: "สก.โคนมรัตนบุรี จก.", type: "สก.", fiscalEnd: "ธ.ค.", currentSamun69: 64, currentSamun70: 64, samun69: [65,65,64,64,64,64,64,64,64,64,64,64], somtob69: [9,9,9,9,9,9,9,9,9,9,9,9], samun70: [64,0,0,0,0,0,0,0,0,0,0,0], somtob70: [9,0,0,0,0,0,0,0,0,0,0,0], pct69: [64.62,64.62,65.63,71.88,71.88,71.88,71.88,71.88,71.88,71.88,71.88,70.31], pct70: [70.31,0,0,0,0,0,0,0,0,0,0,0] },
+      { id: 6, name: "สค.โนนนารายณ์ จก.", type: "สก.", fiscalEnd: "ธ.ค.", currentSamun69: 601, currentSamun70: 601, samun69: [610,610,601,601,601,601,601,601,601,601,601,601], somtob69: [0,0,0,0,0,0,0,0,0,0,0,0], samun70: [601,0,0,0,0,0,0,0,0,0,0,0], somtob70: [0,0,0,0,0,0,0,0,0,0,0,0], pct69: [56.89,56.89,47.42,47.42,47.42,47.42,47.42,47.42,47.42,47.42,47.42,47.42], pct70: [47.42,0,0,0,0,0,0,0,0,0,0,0] },
+      { id: 7, name: "สบ.เดินรถรัตนบุรี จก.", type: "สก.", fiscalEnd: "ธ.ค.", currentSamun69: 14, currentSamun70: 14, samun69: [14,14,14,14,14,14,14,14,14,14,14,14], somtob69: [0,0,0,0,0,0,0,0,0,0,0,0], samun70: [14,14,14,14,14,14,14,14,14,14,14,14], somtob70: [0,0,0,0,0,0,0,0,0,0,0,0], pct69: [92.86,92.86,92.86,92.86,92.86,92.86,92.86,92.86,92.86,92.86,92.86,92.86], pct70: [92.86,92.86,92.86,92.86,92.86,92.86,92.86,92.86,92.86,92.86,92.86,92.86] },
+      { id: 8, name: "ก.ทำนาสนม", type: "ก.", fiscalEnd: "มี.ค.", currentSamun69: 39, currentSamun70: 39, samun69: [41,41,41,41,41,38,38,38,38,38,38,39], somtob69: [0,0,0,0,0,0,0,0,0,0,0,0], samun70: [39,0,0,0,0,0,0,0,0,0,0,0], somtob70: [0,0,0,0,0,0,0,0,0,0,0,0], pct69: [26.83,26.83,26.83,26.83,26.83,28.95,28.95,28.95,28.95,28.95,55.26,53.85], pct70: [53.85,0,0,0,0,0,0,0,0,0,0,0] },
+      { id: 9, name: "ก.ทำนาหนองอียอ", type: "ก.", fiscalEnd: "มี.ค.", currentSamun69: 33, currentSamun70: 33, samun69: [43,43,43,43,43,43,43,40,40,33,33,33], somtob69: [0,0,0,0,0,0,0,0,0,0,0,0], samun70: [33,0,0,0,0,0,0,0,0,0,0,0], somtob70: [0,0,0,0,0,0,0,0,0,0,0,0], pct69: [90.70,90.70,90.70,90.70,90.70,90.70,90.70,90.00,90.00,100,100,100], pct70: [100,0,0,0,0,0,0,0,0,0,0,0] },
+      { id: 10, name: "ก.เลี้ยงสัตว์สนม", type: "ก.", fiscalEnd: "มิ.ย.", currentSamun69: 42, currentSamun70: 42, samun69: [43,43,43,43,42,42,42,42,42,42,42,42], somtob69: [0,0,0,0,0,0,0,0,0,0,0,0], samun70: [42,0,0,0,0,0,0,0,0,0,0,0], somtob70: [0,0,0,0,0,0,0,0,0,0,0,0], pct69: [95.35,95.35,95.35,97.67,100,100,100,100,100,100,100,100], pct70: [100,0,0,0,0,0,0,0,0,0,0,0] },
+      { id: 11, name: "ก.ชาวสวนยางพาราต.หนองระฆัง", type: "ก.", fiscalEnd: "เม.ย.", currentSamun69: 69, currentSamun70: 69, samun69: [70,69,69,69,69,69,69,69,67,67,69,69], somtob69: [0,0,0,0,0,0,0,0,0,0,0,0], samun70: [69,0,0,0,0,0,0,0,0,0,0,0], somtob70: [0,0,0,0,0,0,0,0,0,0,0,0], pct69: [71.43,75.36,75.36,78.26,78.26,78.26,78.26,71.01,73.13,73.13,71.01,71.01], pct70: [71.01,0,0,0,0,0,0,0,0,0,0,0] },
+      { id: 12, name: "ก.ชาวสวนยางพาราบ้านนาดี", type: "ก.", fiscalEnd: "เม.ย.", currentSamun69: 77, currentSamun70: 77, samun69: [111,109,109,109,109,109,109,109,109,109,109,77], somtob69: [0,0,0,0,0,0,0,0,0,0,0,0], samun70: [77,0,0,0,0,0,0,0,0,0,0,0], somtob70: [0,0,0,0,0,0,0,0,0,0,0,0], pct69: [41.44,64.22,64.22,64.22,64.22,64.22,64.22,31.19,48.62,48.62,48.62,68.83], pct70: [68.83,0,0,0,0,0,0,0,0,0,0,0] },
+      { id: 13, name: "ก.ทำสวนยางพาราต.เบิด", type: "ก.", fiscalEnd: "เม.ย.", currentSamun69: 114, currentSamun70: 114, samun69: [112,112,112,114,114,114,114,114,114,114,114,114], somtob69: [0,0,0,0,0,0,0,0,0,0,0,0], samun70: [0,0,0,0,0,0,0,0,0,0,0,0], somtob70: [0,0,0,0,0,0,0,0,0,0,0,0], pct69: [89.29,89.29,75.89,0,0,0,0,0,0,0,0,0], pct70: [0,0,0,0,0,0,0,0,0,0,0,0] },
+      { id: 14, name: "ก.ทำสวนยางพาราต.คำผง", type: "ก.", fiscalEnd: "เม.ย.", currentSamun69: 154, currentSamun70: 155, samun69: [150,150,150,150,150,150,150,150,150,151,154,154], somtob69: [0,0,0,0,0,0,0,0,0,0,0,0], samun70: [155,0,0,0,0,0,0,0,0,0,0,0], somtob70: [0,0,0,0,0,0,0,0,0,0,0,0], pct69: [76.67,75.33,78.67,71.33,0,0,0,0,0,0,0,0], pct70: [0,0,0,0,0,0,0,0,0,0,0,0] }
+    ];
+
+    function loadInitialData(key, fallback) {
+      try {
+        const saved = localStorage.getItem(key);
+        if (saved) return JSON.parse(saved);
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(fallback));
+    }
+
+    let rawData = loadInitialData(STORAGE_KEY_PROFILE, defaultRawData);
+    let institutions = loadInitialData(STORAGE_KEY_MONTHLY, defaultInstitutions);
+
+    function persistAllData() {
+      localStorage.setItem(STORAGE_KEY_PROFILE, JSON.stringify(rawData));
+      localStorage.setItem(STORAGE_KEY_MONTHLY, JSON.stringify(institutions));
+      populateModule1InstFilter();
+      applyGlobalFilters();
+      if (m2ChartsInitialized) refreshModule2All();
+      refreshExportPreview();
+    }
+
+    // =========================================================================
+    // MODULE 1 LOGIC & CHARTS
+    // =========================================================================
+    const allFields = [
+      "ประเภท", "ปีที่จัดตั้ง", "ปีบัญชี", "ขนาด", "สถานะ", "ศักยภาพ", "ความเข้มแข็ง", "สภาพปัญหา", "จำนวนระเบียบ",
+      "สมาชิก", "กรรมการ", "เจ้าหน้าที่", "ผู้ตรวจสอบกิจการ", "กลุ่มสมาชิก", "กลุ่มอาชีพ",
+      "จำนวนธุรกิจ", "ผลผลิตหลัก", "อุปกรณ์การตลาด", "แหล่งเงินกู้ภายนอก", "วงเงินกู้ยืมประจำปี", "เครือข่ายการเงิน", "เครือข่ายสินค้า",
+      "ปริมาณธุรกิจ", "ส่วนร่วม", "ทุนดำเนินงาน", "สินทรัพย์", "หนี้สิน", "ทุน", "ทุนเรือนหุ้น", "ทุนสำรอง", "กำไร (ขาดทุน) สุทธิ",
+      "แผนกลยุทธ์", "ระดับควบคุมภายใน", "ข้อบกพร่อง"
+    ];
+
+    const columnGroups = {
+      all: allFields,
+      general: ["ประเภท", "ปีที่จัดตั้ง", "ปีบัญชี", "ขนาด", "สถานะ", "ศักยภาพ", "ความเข้มแข็ง", "สภาพปัญหา", "จำนวนระเบียบ", "แผนกลยุทธ์", "ระดับควบคุมภายใน", "ข้อบกพร่อง"],
+      people: ["ประเภท", "สมาชิก", "ส่วนร่วม", "กรรมการ", "เจ้าหน้าที่", "ผู้ตรวจสอบกิจการ", "กลุ่มสมาชิก", "กลุ่มอาชีพ"],
+      business: ["ประเภท", "จำนวนธุรกิจ", "ผลผลิตหลัก", "อุปกรณ์การตลาด", "แหล่งเงินกู้ภายนอก", "วงเงินกู้ยืมประจำปี", "เครือข่ายการเงิน", "เครือข่ายสินค้า", "ปริมาณธุรกิจ"],
+      finance: ["ประเภท", "ทุนดำเนินงาน", "สินทรัพย์", "หนี้สิน", "ทุน", "ทุนเรือนหุ้น", "ทุนสำรอง", "กำไร (ขาดทุน) สุทธิ"]
+    };
+
+    const currencyFields = new Set([
+      "วงเงินกู้ยืมประจำปี", "ปริมาณธุรกิจ", "ทุนดำเนินงาน", "สินทรัพย์", "หนี้สิน", "ทุน", "ทุนเรือนหุ้น", "ทุนสำรอง", "กำไร (ขาดทุน) สุทธิ"
+    ]);
+    const intFields = new Set([
+      "สมาชิก", "กรรมการ", "เจ้าหน้าที่", "ผู้ตรวจสอบกิจการ", "กลุ่มสมาชิก", "กลุ่มอาชีพ", "จำนวนธุรกิจ", "อุปกรณ์การตลาด", "เครือข่ายการเงิน", "เครือข่ายสินค้า"
+    ]);
+
+    let filteredData = [...rawData];
+    let currentTableView = 'row';
+    let currentColGroup = 'all';
+    let currentScaleType = 'linear';
+
+    let chartCompBus = null;
+    let chartCompMem = null;
+    let chartCompFin = null;
+    let chartVolAssets = null;
+    let chartTierDonut = null;
+    let chartMemberPart = null;
+    let chartProfitLoss = null;
+
+    const fmtNum = (n) => new Intl.NumberFormat('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(n);
+    const fmtInt = (n) => new Intl.NumberFormat('th-TH').format(n);
+    const fmtMillion = (n) => (n / 1000000).toFixed(2);
+
+    function populateModule1InstFilter() {
+      const sel = document.getElementById('globalInstFilter');
+      if (!sel) return;
+      const prev = sel.value || "ALL";
+      sel.innerHTML = `<option value="ALL">รายแห่ง: ทั้งหมด (${rawData.length} แห่ง)</option>` +
+        rawData.map(d => `<option value="${d.id}">${d.id}. ${d.name}</option>`).join('');
+      sel.value = Array.from(sel.options).some(o => o.value === prev) ? prev : "ALL";
+    }
+
+    function formatCellValue(key, val) {
+      if (val === "-" || val === "รอ" || val === null || val === undefined) return `<span class="text-slate-400">${val}</span>`;
+      if (key === "ส่วนร่วม") {
+        const pct = (Number(val) * 100).toFixed(2);
+        const color = val >= 0.8 ? "text-emerald-700 font-semibold" : (val < 0.7 ? "text-rose-600 font-semibold" : "text-amber-700");
+        return `<span class="${color}">${pct}%</span>`;
+      }
+      if (currencyFields.has(key)) {
+        const isNeg = Number(val) < 0;
+        const cls = isNeg ? "text-rose-600 font-semibold" : (key === "กำไร (ขาดทุน) สุทธิ" ? "text-emerald-700 font-semibold" : "text-slate-700");
+        return `<span class="${cls}">${fmtNum(val)}</span>`;
+      }
+      if (intFields.has(key)) return fmtInt(val);
+      if (key === "ความเข้มแข็ง") {
+        const badge = val === "ชั้น 1" ? "bg-emerald-100 text-emerald-800" : (val === "ชั้น 2" ? "bg-amber-100 text-amber-800" : "bg-rose-100 text-rose-800");
+        return `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${badge}">${val}</span>`;
+      }
+      if (key === "ศักยภาพ") {
+        const badge = val === "เข้มแข็ง" ? "bg-emerald-600 text-white" : "bg-sky-100 text-sky-800";
+        return `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${badge}">${val}</span>`;
+      }
+      if (key === "สภาพปัญหา" && val !== "-") {
+        return `<span class="px-2 py-0.5 rounded bg-rose-50 text-rose-700 border border-rose-200 font-medium">${val}</span>`;
+      }
+      return val;
+    }
+
+    function applyGlobalFilters() {
+      const instId = document.getElementById('globalInstFilter').value;
+      const grp = document.getElementById('globalGroupFilter').value;
+      const sz = document.getElementById('globalSizeFilter').value;
+      const wc = document.getElementById('globalWorkingCapitalFilter').value;
+      const ctrl = document.getElementById('globalControlLevelFilter').value;
+      const str = document.getElementById('globalStrengthFilter').value;
+      const tier = document.getElementById('globalTierFilter').value;
+
+      filteredData = rawData.filter(d => {
+        if (instId !== "ALL" && String(d.id) !== String(instId)) return false;
+        if (grp !== "ALL" && d.groupType !== grp) return false;
+        if (sz !== "ALL" && d["ขนาด"] !== sz) return false;
+
+        const workingCap = Number(d["ทุนดำเนินงาน"] || 0);
+        if (wc === "GT_100M" && !(workingCap > 100000000)) return false;
+        if (wc === "BETWEEN_1M_100M" && !(workingCap >= 1000000 && workingCap <= 100000000)) return false;
+        if (wc === "LT_1M" && !(workingCap < 1000000)) return false;
+
+        if (ctrl !== "ALL" && d["ระดับควบคุมภายใน"] !== ctrl) return false;
+        if (str !== "ALL" && d["ศักยภาพ"] !== str) return false;
+        if (tier !== "ALL" && d["ความเข้มแข็ง"] !== tier) return false;
+        return true;
+      });
+
+      updateKPIs();
+      renderGroupComparisonCardsAndCharts();
+      updateCharts();
+      renderDataTable();
+    }
+
+    function resetAllFilters() {
+      document.getElementById('globalInstFilter').value = "ALL";
+      document.getElementById('globalGroupFilter').value = "ALL";
+      document.getElementById('globalSizeFilter').value = "ALL";
+      document.getElementById('globalWorkingCapitalFilter').value = "ALL";
+      document.getElementById('globalControlLevelFilter').value = "ALL";
+      document.getElementById('globalStrengthFilter').value = "ALL";
+      document.getElementById('globalTierFilter').value = "ALL";
+      document.getElementById('tableSearchInput').value = "";
+      applyGlobalFilters();
+    }
+
+    function updateKPIs() {
+      const count = filteredData.length;
+      const coopCount = filteredData.filter(d => d.groupType === "COOP").length;
+      const groupCount = filteredData.filter(d => d.groupType === "GROUP").length;
+
+      const totalMembers = filteredData.reduce((s, d) => s + Number(d["สมาชิก"] || 0), 0);
+      const avgPart = count > 0 ? (filteredData.reduce((s, d) => s + Number(d["ส่วนร่วม"] || 0), 0) / count) * 100 : 0;
+      const totalVol = filteredData.reduce((s, d) => s + Number(d["ปริมาณธุรกิจ"] || 0), 0);
+      const totalAssets = filteredData.reduce((s, d) => s + Number(d["สินทรัพย์"] || 0), 0);
+      const totalShares = filteredData.reduce((s, d) => s + Number(d["ทุนเรือนหุ้น"] || 0), 0);
+      const totalProfit = filteredData.reduce((s, d) => s + Number(d["กำไร (ขาดทุน) สุทธิ"] || 0), 0);
+      const profitCount = filteredData.filter(d => Number(d["กำไร (ขาดทุน) สุทธิ"] || 0) >= 0).length;
+
+      document.getElementById('kpiCountBadge').textContent = `แสดงข้อมูล ${count} สถาบัน (Active 100%)`;
+      document.getElementById('kpi-inst').textContent = count;
+      document.getElementById('kpi-inst-sub').textContent = `สหกรณ์ ${coopCount} | กลุ่มฯ ${groupCount}`;
+      document.getElementById('kpi-members').textContent = fmtInt(totalMembers);
+      document.getElementById('kpi-participation').textContent = `ส่วนร่วมเฉลี่ย ${avgPart.toFixed(1)}%`;
+      document.getElementById('kpi-volume').textContent = fmtMillion(totalVol);
+      document.getElementById('kpi-volume-exact').textContent = `${fmtNum(totalVol)} บาท`;
+      document.getElementById('kpi-assets').textContent = fmtMillion(totalAssets);
+      document.getElementById('kpi-assets-exact').textContent = `${fmtNum(totalAssets)} บาท`;
+      document.getElementById('kpi-shares').textContent = fmtMillion(totalShares);
+      document.getElementById('kpi-shares-exact').textContent = `${fmtNum(totalShares)} บาท`;
+
+      const profitEl = document.getElementById('kpi-profit');
+      profitEl.textContent = (totalProfit >= 0 ? "+" : "") + fmtMillion(totalProfit);
+      profitEl.className = `text-xl font-bold font-heading ${totalProfit >= 0 ? 'text-emerald-700' : 'text-rose-600'}`;
+      document.getElementById('kpi-profit-sub').textContent = `กำไร ${profitCount} แห่ง | ขาดทุน ${count - profitCount} แห่ง`;
+
+      document.getElementById('stat-tier1').textContent = `${filteredData.filter(d => d["ความเข้มแข็ง"] === "ชั้น 1").length} แห่ง`;
+      document.getElementById('stat-tier2').textContent = `${filteredData.filter(d => d["ความเข้มแข็ง"] === "ชั้น 2").length} แห่ง`;
+      document.getElementById('stat-tier3').textContent = `${filteredData.filter(d => d["ความเข้มแข็ง"] === "ชั้น 3").length} แห่ง`;
+    }
+
+    function summarizeGroup(list) {
+      const n = list.length;
+      return {
+        count: n,
+        members: list.reduce((s, d) => s + Number(d["สมาชิก"] || 0), 0),
+        avgPart: n > 0 ? (list.reduce((s, d) => s + Number(d["ส่วนร่วม"] || 0), 0) / n) * 100 : 0,
+        volumeM: list.reduce((s, d) => s + Number(d["ปริมาณธุรกิจ"] || 0), 0) / 1e6,
+        assetsM: list.reduce((s, d) => s + Number(d["สินทรัพย์"] || 0), 0) / 1e6,
+        workingCapM: list.reduce((s, d) => s + Number(d["ทุนดำเนินงาน"] || 0), 0) / 1e6,
+        sharesM: list.reduce((s, d) => s + Number(d["ทุนเรือนหุ้น"] || 0), 0) / 1e6,
+        profitM: list.reduce((s, d) => s + Number(d["กำไร (ขาดทุน) สุทธิ"] || 0), 0) / 1e6
+      };
+    }
+
+    function renderGroupComparisonCardsAndCharts() {
+      const coopList = filteredData.filter(d => d.groupType === "COOP");
+      const groupList = filteredData.filter(d => d.groupType === "GROUP");
+
+      const sCoop = summarizeGroup(coopList);
+      const sGroup = summarizeGroup(groupList);
+      const sTotal = summarizeGroup(filteredData);
+
+      const cardConfigs = [
+        { title: "สหกรณ์ (COOP)", data: sCoop, border: "border-blue-500", badge: "bg-blue-100 text-blue-800" },
+        { title: "กลุ่มเกษตรกร (GROUP)", data: sGroup, border: "border-emerald-500", badge: "bg-emerald-100 text-emerald-800" },
+        { title: "รวมสถาบันทั้งหมด (TOTAL)", data: sTotal, border: "border-amber-500", badge: "bg-amber-100 text-amber-900" }
+      ];
+
+      document.getElementById('groupSummaryCards').innerHTML = cardConfigs.map(c => `
+        <div class="bg-white rounded-xl p-4 border-t-4 ${c.border} border border-slate-200 shadow-sm">
+          <div class="flex items-center justify-between mb-2">
+            <span class="font-bold text-slate-800 text-sm">${c.title}</span>
+            <span class="text-xs font-bold px-2.5 py-0.5 rounded-full ${c.badge}">${c.data.count} แห่ง</span>
+          </div>
+          <div class="grid grid-cols-2 gap-2 text-xs">
+            <div class="bg-slate-50 p-2 rounded-lg">
+              <div class="text-slate-500">สมาชิก / ส่วนร่วมเฉลี่ย</div>
+              <div class="font-bold text-slate-800 mt-0.5">${fmtInt(c.data.members)} ราย (${c.data.avgPart.toFixed(1)}%)</div>
+            </div>
+            <div class="bg-slate-50 p-2 rounded-lg">
+              <div class="text-slate-500">ปริมาณธุรกิจ</div>
+              <div class="font-bold text-emerald-700 mt-0.5">${c.data.volumeM.toFixed(2)} ลบ.</div>
+            </div>
+            <div class="bg-slate-50 p-2 rounded-lg">
+              <div class="text-slate-500">ทุนดำเนินงาน / สินทรัพย์</div>
+              <div class="font-bold text-slate-800 mt-0.5">${c.data.workingCapM.toFixed(2)} / ${c.data.assetsM.toFixed(2)} ลบ.</div>
+            </div>
+            <div class="bg-slate-50 p-2 rounded-lg">
+              <div class="text-slate-500">กำไร (ขาดทุน) สุทธิ</div>
+              <div class="font-bold ${c.data.profitM >= 0 ? 'text-emerald-700' : 'text-rose-600'} mt-0.5">${c.data.profitM >= 0 ? '+' : ''}${c.data.profitM.toFixed(2)} ลบ.</div>
+            </div>
+          </div>
+        </div>
+      `).join('');
+
+      const labels3 = ['สหกรณ์', 'กลุ่มเกษตรกร', 'รวมสถาบัน'];
+      const arr3 = [sCoop, sGroup, sTotal];
+
+      // 1. กราฟจำนวนสมาชิกและส่วนร่วมเฉลี่ย (%)
+      const ctxMem = document.getElementById('compMembersChart').getContext('2d');
+      if (chartCompMem) chartCompMem.destroy();
+      chartCompMem = new Chart(ctxMem, {
+        data: {
+          labels: labels3,
+          datasets: [
+            { type: 'bar', label: 'สมาชิก (ราย)', data: arr3.map(x => x.members), backgroundColor: '#0284c7', borderRadius: 5, yAxisID: 'y' },
+            { type: 'line', label: 'ส่วนร่วมเฉลี่ย (%)', data: arr3.map(x => +x.avgPart.toFixed(2)), borderColor: '#be123c', backgroundColor: '#be123c', borderWidth: 2.5, yAxisID: 'y1' }
+          ]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: { dataLabels: { enabled: false } },
+          scales: {
+            y: { position: 'left', beginAtZero: true },
+            y1: { position: 'right', beginAtZero: true, max: 100, grid: { drawOnChartArea: false } }
+          }
+        }
+      });
+
+      // 2. กราฟปริมาณธุรกิจและสินทรัพย์ (ล้านบาท)
+      const ctxBus = document.getElementById('compBusinessChart').getContext('2d');
+      if (chartCompBus) chartCompBus.destroy();
+      chartCompBus = new Chart(ctxBus, {
+        type: 'bar',
+        data: {
+          labels: labels3,
+          datasets: [
+            { label: 'ปริมาณธุรกิจ (ลบ.)', data: arr3.map(x => +x.volumeM.toFixed(2)), backgroundColor: '#059669', borderRadius: 5 },
+            { label: 'สินทรัพย์ (ลบ.)', data: arr3.map(x => +x.assetsM.toFixed(2)), backgroundColor: '#0ea5e9', borderRadius: 5 }
+          ]
+        },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { dataLabels: { enabled: false } } }
+      });
+
+      // 3. กราฟทุนดำเนินงาน ทุนเรือนหุ้น และ กำไร (ขาดทุน) สุทธิ (ล้านบาท) — โทนสีม่วง ชมพู เหลือง
+      const ctxFin = document.getElementById('compFinanceChart').getContext('2d');
+      if (chartCompFin) chartCompFin.destroy();
+      chartCompFin = new Chart(ctxFin, {
+        type: 'bar',
+        data: {
+          labels: labels3,
+          datasets: [
+            { label: 'ทุนดำเนินงาน (ลบ.)', data: arr3.map(x => +x.workingCapM.toFixed(2)), backgroundColor: '#8b5cf6', borderRadius: 5 },
+            { label: 'ทุนเรือนหุ้น (ลบ.)', data: arr3.map(x => +x.sharesM.toFixed(2)), backgroundColor: '#ec4899', borderRadius: 5 },
+            { label: 'กำไร (ขาดทุน) สุทธิ (ลบ.)', data: arr3.map(x => +x.profitM.toFixed(2)), backgroundColor: '#eab308', borderRadius: 5 }
+          ]
+        },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { dataLabels: { enabled: false } } }
+      });
+    }
+
+    function toggleChartScale(scale) {
+      currentScaleType = scale;
+      document.getElementById('btnScaleLinear').className = scale === 'linear'
+        ? "text-xs px-2.5 py-1 rounded bg-emerald-600 text-white font-medium"
+        : "text-xs px-2.5 py-1 rounded bg-slate-100 text-slate-600 hover:bg-slate-200 font-medium";
+      document.getElementById('btnScaleLog').className = scale === 'logarithmic'
+        ? "text-xs px-2.5 py-1 rounded bg-emerald-600 text-white font-medium"
+        : "text-xs px-2.5 py-1 rounded bg-slate-100 text-slate-600 hover:bg-slate-200 font-medium";
+      updateCharts();
+    }
+
+    function updateCharts() {
+      Chart.defaults.font.family = "'Sarabun', sans-serif";
+      const sortedByVol = [...filteredData].sort((a, b) => Number(b["ปริมาณธุรกิจ"]) - Number(a["ปริมาณธุรกิจ"]));
+
+      const ctx1 = document.getElementById('volumeAssetsChart').getContext('2d');
+      if (chartVolAssets) chartVolAssets.destroy();
+      chartVolAssets = new Chart(ctx1, {
+        type: 'bar',
+        data: {
+          labels: sortedByVol.map(d => d.name),
+          datasets: [
+            { label: 'ปริมาณธุรกิจ (บาท)', data: sortedByVol.map(d => Number(d["ปริมาณธุรกิจ"])), backgroundColor: '#059669', borderRadius: 4 },
+            { label: 'ทุนดำเนินงาน / สินทรัพย์ (บาท)', data: sortedByVol.map(d => Number(d["สินทรัพย์"])), backgroundColor: '#eab308', borderRadius: 4 }
+          ]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            dataLabels: { enabled: false },
+            tooltip: { callbacks: { label: (ctx) => `${ctx.dataset.label}: ${fmtNum(ctx.raw)} บาท` } }
+          },
+          scales: {
+            x: { ticks: { font: { size: 11 }, maxRotation: 40, minRotation: 25 } },
+            y: {
+              type: currentScaleType,
+              ticks: { callback: (val) => val >= 1000000 ? (val / 1000000).toFixed(0) + ' ลบ.' : (val / 1000).toFixed(0) + ' พัน' }
+            }
+          }
+        }
+      });
+
+      const t1 = filteredData.filter(d => d["ความเข้มแข็ง"] === "ชั้น 1").length;
+      const t2 = filteredData.filter(d => d["ความเข้มแข็ง"] === "ชั้น 2").length;
+      const t3 = filteredData.filter(d => d["ความเข้มแข็ง"] === "ชั้น 3").length;
+      const ctx2 = document.getElementById('tierDonutChart').getContext('2d');
+      if (chartTierDonut) chartTierDonut.destroy();
+      chartTierDonut = new Chart(ctx2, {
+        type: 'doughnut',
+        data: {
+          labels: ['ชั้น 1 (เข้มแข็ง)', 'ชั้น 2 (มาตรฐาน)', 'ชั้น 3 (ต้องพัฒนา)'],
+          datasets: [{ data: [t1, t2, t3], backgroundColor: ['#059669', '#f59e0b', '#e11d48'], borderWidth: 2, borderColor: '#ffffff' }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, cutout: '62%', plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } } } }
+      });
+
+      const sortedByMem = [...filteredData].sort((a, b) => Number(b["สมาชิก"]) - Number(a["สมาชิก"]));
+      const ctx3 = document.getElementById('memberParticipationChart').getContext('2d');
+      if (chartMemberPart) chartMemberPart.destroy();
+      chartMemberPart = new Chart(ctx3, {
+        data: {
+          labels: sortedByMem.map(d => d.name),
+          datasets: [
+            { type: 'line', label: 'อัตราส่วนร่วม (%)', data: sortedByMem.map(d => +(Number(d["ส่วนร่วม"]) * 100).toFixed(2)), borderColor: '#f59e0b', backgroundColor: '#f59e0b', borderWidth: 2.5, tension: 0.3, yAxisID: 'y1' },
+            { type: 'bar', label: 'จำนวนสมาชิก (ราย)', data: sortedByMem.map(d => Number(d["สมาชิก"])), backgroundColor: '#0284c7', borderRadius: 4, yAxisID: 'y' }
+          ]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: { dataLabels: { enabled: false } },
+          scales: {
+            x: { ticks: { font: { size: 10 }, maxRotation: 40, minRotation: 25 } },
+            y: { position: 'left', title: { display: true, text: 'สมาชิก (ราย)', font: { size: 11 } } },
+            y1: { position: 'right', min: 0, max: 110, grid: { drawOnChartArea: false }, title: { display: true, text: 'ส่วนร่วม (%)', font: { size: 11 } } }
+          }
+        }
+      });
+
+      const sortedByProfit = [...filteredData].sort((a, b) => Number(b["กำไร (ขาดทุน) สุทธิ"]) - Number(a["กำไร (ขาดทุน) สุทธิ"]));
+      const ctx4 = document.getElementById('profitLossChart').getContext('2d');
+      if (chartProfitLoss) chartProfitLoss.destroy();
+      chartProfitLoss = new Chart(ctx4, {
+        type: 'bar',
+        data: {
+          labels: sortedByProfit.map(d => d.name),
+          datasets: [{
+            label: 'กำไร (ขาดทุน) สุทธิ (บาท)',
+            data: sortedByProfit.map(d => Number(d["กำไร (ขาดทุน) สุทธิ"])),
+            backgroundColor: sortedByProfit.map(d => Number(d["กำไร (ขาดทุน) สุทธิ"]) >= 0 ? '#10b981' : '#e11d48'),
+            borderRadius: 4
+          }]
+        },
+        options: {
+          indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+          plugins: {
+            dataLabels: { enabled: false }, legend: { display: false },
+            tooltip: { callbacks: { label: (ctx) => `กำไร/ขาดทุนสุทธิ: ${fmtNum(ctx.raw)} บาท` } }
+          },
+          scales: {
+            x: { ticks: { callback: (val) => Math.abs(val) >= 1000000 ? (val / 1000000).toFixed(1) + ' ลบ.' : (val / 1000).toFixed(0) + 'k' } },
+            y: { ticks: { font: { size: 11 } } }
+          }
+        }
+      });
+    }
+
+    function setTableViewMode(mode) {
+      currentTableView = mode;
+      document.getElementById('btnViewRow').className = mode === 'row' ? "px-3 py-1.5 rounded-md bg-emerald-600 text-white shadow" : "px-3 py-1.5 rounded-md text-slate-300 hover:text-white";
+      document.getElementById('btnViewMatrix').className = mode === 'matrix' ? "px-3 py-1.5 rounded-md bg-emerald-600 text-white shadow" : "px-3 py-1.5 rounded-md text-slate-300 hover:text-white";
+      document.getElementById('columnGroupPills').style.display = mode === 'row' ? 'flex' : 'none';
+      renderDataTable();
+    }
+
+    function setColumnGroup(grp) {
+      currentColGroup = grp;
+      document.querySelectorAll('.col-pill').forEach(btn => {
+        btn.className = btn.dataset.col === grp
+          ? "col-pill px-2.5 py-1 rounded-full bg-emerald-600 text-white font-medium"
+          : "col-pill px-2.5 py-1 rounded-full bg-white border border-slate-300 text-slate-700 hover:bg-slate-100";
+      });
+      renderDataTable();
+    }
+
+    function renderDataTable() {
+      const query = document.getElementById('tableSearchInput').value.trim().toLowerCase();
+      const tableData = filteredData.filter(d => {
+        if (!query) return true;
+        return Object.values(d).some(v => String(v).toLowerCase().includes(query));
+      });
+      const table = document.getElementById('mainDataTable');
+
+      if (currentTableView === 'row') {
+        const cols = columnGroups[currentColGroup];
+        let thead = `<thead class="bg-slate-100 text-slate-700 sticky top-0 z-10 border-b border-slate-300"><tr>
+          <th class="py-3 px-3 font-bold text-center w-10">#</th>
+          <th class="py-3 px-3 font-bold sticky left-0 bg-slate-100 min-w-[180px] border-r border-slate-200">ชื่อสถาบัน (คลิกดูการ์ด)</th>`;
+        cols.forEach(c => {
+          const align = (currencyFields.has(c) || intFields.has(c) || c === "ส่วนร่วม") ? "text-right" : "text-left";
+          thead += `<th class="py-3 px-3 font-bold whitespace-nowrap ${align}">${c}</th>`;
+        });
+        thead += `</tr></thead>`;
+
+        let tbody = `<tbody class="divide-y divide-slate-200 bg-white">`;
+        if (tableData.length === 0) {
+          tbody += `<tr><td colspan="${cols.length + 2}" class="py-8 text-center text-slate-500">ไม่พบข้อมูลที่ตรงกับเงื่อนไขการค้นหา</td></tr>`;
+        } else {
+          tableData.forEach((row) => {
+            tbody += `<tr class="hover:bg-emerald-50/60 transition">
+              <td class="py-2.5 px-3 text-center text-slate-500">${row.id}</td>
+              <td class="py-2.5 px-3 font-semibold text-emerald-800 sticky left-0 bg-white hover:bg-emerald-50 border-r border-slate-200 whitespace-nowrap">
+                <button onclick="openProfileModal(${row.id})" class="hover:underline flex items-center gap-1.5 text-left">
+                  <span>${row.name}</span>
+                  <i data-lucide="external-link" class="w-3 h-3 text-slate-400"></i>
+                </button>
+              </td>`;
+            cols.forEach(c => {
+              const align = (currencyFields.has(c) || intFields.has(c) || c === "ส่วนร่วม") ? "text-right" : "text-left";
+              tbody += `<td class="py-2.5 px-3 whitespace-nowrap ${align}">${formatCellValue(c, row[c])}</td>`;
+            });
+            tbody += `</tr>`;
+          });
+        }
+        tbody += `</tbody>`;
+        table.innerHTML = thead + tbody;
+      } else {
+        let thead = `<thead class="bg-slate-100 text-slate-700 sticky top-0 z-10 border-b border-slate-300"><tr>
+          <th class="py-3 px-3 font-bold text-center w-10">ที่</th>
+          <th class="py-3 px-3 font-bold sticky left-0 bg-slate-100 min-w-[160px] border-r border-slate-200">รายการ</th>`;
+        tableData.forEach(inst => {
+          thead += `<th class="py-3 px-3 font-bold whitespace-nowrap text-right min-w-[140px]">
+            <button onclick="openProfileModal(${inst.id})" class="text-emerald-800 hover:underline">${inst.name}</button>
+          </th>`;
+        });
+        thead += `</tr></thead>`;
+
+        let tbody = `<tbody class="divide-y divide-slate-200 bg-white">`;
+        allFields.forEach((field, fIdx) => {
+          tbody += `<tr class="hover:bg-slate-50">
+            <td class="py-2 px-3 text-center text-slate-400">${fIdx + 1}</td>
+            <td class="py-2 px-3 font-semibold text-slate-700 sticky left-0 bg-white border-r border-slate-200 whitespace-nowrap">${field}</td>`;
+          tableData.forEach(inst => {
+            tbody += `<td class="py-2 px-3 text-right whitespace-nowrap">${formatCellValue(field, inst[field])}</td>`;
+          });
+          tbody += `</tr>`;
+        });
+        tbody += `</tbody>`;
+        table.innerHTML = thead + tbody;
+      }
+      lucide.createIcons();
+    }
+
+    function openProfileModal(id) {
+      const item = rawData.find(d => d.id === id);
+      if (!item) return;
+
+      document.getElementById('modalCategory').textContent = `${item["ประเภท"]} • ${item["ความเข้มแข็ง"]} (${item["ศักยภาพ"]})`;
+      document.getElementById('modalTitle').textContent = `${item.id}. ${item.name}`;
+
+      const sections = [
+        { title: "ข้อมูลทั่วไปและมาตรฐาน", keys: ["ปีที่จัดตั้ง", "ปีบัญชี", "ขนาด", "สถานะ", "สภาพปัญหา", "จำนวนระเบียบ", "แผนกลยุทธ์", "ระดับควบคุมภายใน", "ข้อบกพร่อง"] },
+        { title: "โครงสร้างสมาชิกและบุคลากร", keys: ["สมาชิก", "ส่วนร่วม", "กรรมการ", "เจ้าหน้าที่", "ผู้ตรวจสอบกิจการ", "กลุ่มสมาชิก", "กลุ่มอาชีพ"] },
+        { title: "การดำเนินธุรกิจและเครือข่าย", keys: ["จำนวนธุรกิจ", "ผลผลิตหลัก", "อุปกรณ์การตลาด", "แหล่งเงินกู้ภายนอก", "วงเงินกู้ยืมประจำปี", "เครือข่ายการเงิน", "เครือข่ายสินค้า", "ปริมาณธุรกิจ"] },
+        { title: "ฐานะการเงินและผลการดำเนินงาน", keys: ["ทุนดำเนินงาน", "สินทรัพย์", "หนี้สิน", "ทุน", "ทุนเรือนหุ้น", "ทุนสำรอง", "กำไร (ขาดทุน) สุทธิ"] }
+      ];
+
+      let html = '';
+      sections.forEach(sec => {
+        html += `<div>
+          <h4 class="font-bold text-emerald-800 border-b border-emerald-100 pb-1 mb-2.5 text-sm">${sec.title}</h4>
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">`;
+        sec.keys.forEach(k => {
+          html += `<div class="bg-slate-50 p-2.5 rounded-lg border border-slate-100">
+            <div class="text-[11px] text-slate-500">${k}</div>
+            <div class="font-semibold text-slate-800 mt-0.5 text-xs">${formatCellValue(k, item[k])}</div>
+          </div>`;
+        });
+        html += `</div></div>`;
+      });
+
+      document.getElementById('modalBody').innerHTML = html;
+      const modal = document.getElementById('profileModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeModal() {
+      const modal = document.getElementById('profileModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function exportCSV() {
+      const headers = ["ที่", "ชื่อสถาบัน", ...allFields];
+      const rows = filteredData.map(d => [d.id, d.name, ...allFields.map(f => d[f])]);
+      const csvContent = "\uFEFF" + [headers, ...rows].map(e => e.map(v => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "profile_kss6_export.csv";
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    // =========================================================================
+    // MODULE 2 LOGIC & CHARTS
+    // =========================================================================
+    function getFilteredMemberInstitutions() {
+      const filterVal = document.getElementById('memberInstFilter')?.value || "ALL";
+      if (filterVal === "ALL") return institutions;
+      return institutions.filter(i => String(i.id) === String(filterVal));
+    }
+
+    function populateMemberInstFilter() {
+      const sel = document.getElementById('memberInstFilter');
+      if (!sel) return;
+      const prev = sel.value || "ALL";
+      sel.innerHTML = `<option value="ALL">ทั้งหมด (${institutions.length} แห่ง)</option>` +
+        institutions.map(i => `<option value="${i.id}">${i.id}. ${i.name}</option>`).join('');
+      sel.value = Array.from(sel.options).some(o => o.value === prev) ? prev : "ALL";
+    }
+
+    function onMemberInstFilterChange() {
+      const filterVal = document.getElementById('memberInstFilter').value;
+      if (filterVal !== "ALL") {
+        const idx = institutions.findIndex(i => String(i.id) === String(filterVal));
+        if (idx >= 0) {
+          ['pieSelect', 'institutionSelect69', 'institutionSelect70', 'pctPieSelect', 'percentSelect69', 'percentSelect70'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.value = String(idx);
+          });
+        }
+      }
+      buildMemberTables();
+      updatePieChart();
+      updateInstitutionChart69();
+      updateInstitutionChart70();
+      updatePctPieChart();
+      updatePercentChart69();
+      updatePercentChart70();
+      initStaticCharts();
+    }
+
+    function buildMemberTables() {
+      const tbodyM69 = document.querySelector('#tableMember69 tbody');
+      const tbodyM70 = document.querySelector('#tableMember70 tbody');
+      const tbodyP69 = document.querySelector('#tablePercent69 tbody');
+      const tbodyP70 = document.querySelector('#tablePercent70 tbody');
+
+      tbodyM69.innerHTML = ''; tbodyM70.innerHTML = '';
+      tbodyP69.innerHTML = ''; tbodyP70.innerHTML = '';
+
+      const targetInsts = getFilteredMemberInstitutions();
+
+      targetInsts.forEach((inst) => {
+        const badgeClass = inst.type === 'สก.' ? 'badge-sk' : 'badge-group';
+
+        let cells69 = '';
+        for (let m = 0; m < 12; m++) {
+          const s = inst.samun69[m], t = inst.somtob69[m], tot = s + t;
+          cells69 += tot > 0 ? `<td>${s.toLocaleString()}</td><td>${t.toLocaleString()}</td><td><strong>${tot.toLocaleString()}</strong></td>` : `<td>-</td><td>-</td><td>-</td>`;
+        }
+        tbodyM69.innerHTML += `<tr><td>${inst.id}</td><td><strong>${inst.name}</strong></td><td><span class="${badgeClass}">${inst.type}</span></td><td>${inst.fiscalEnd}</td>${cells69}</tr>`;
+
+        let cells70 = '';
+        for (let m = 0; m < 12; m++) {
+          const s = inst.samun70[m], t = inst.somtob70[m], tot = s + t;
+          cells70 += tot > 0 ? `<td>${s.toLocaleString()}</td><td>${t.toLocaleString()}</td><td><strong>${tot.toLocaleString()}</strong></td>` : `<td>-</td><td>-</td><td>-</td>`;
+        }
+        tbodyM70.innerHTML += `<tr><td>${inst.id}</td><td><strong>${inst.name}</strong></td><td><span class="${badgeClass}">${inst.type}</span></td><td>${inst.fiscalEnd}</td>${cells70}</tr>`;
+
+        let pctCells69 = '';
+        for (let m = 0; m < 12; m++) {
+          const val = inst.pct69[m];
+          pctCells69 += val > 0 ? `<td>${Number(val).toFixed(2)}%</td>` : `<td>-</td>`;
+        }
+        tbodyP69.innerHTML += `<tr><td>${inst.id}</td><td><strong>${inst.name}</strong></td><td><span class="${badgeClass}">${inst.type}</span></td><td>${inst.fiscalEnd}</td><td>${inst.currentSamun69.toLocaleString()}</td>${pctCells69}</tr>`;
+
+        let pctCells70 = '';
+        for (let m = 0; m < 12; m++) {
+          const val = inst.pct70[m];
+          pctCells70 += val > 0 ? `<td>${Number(val).toFixed(2)}%</td>` : `<td>-</td>`;
+        }
+        tbodyP70.innerHTML += `<tr><td>${inst.id}</td><td><strong>${inst.name}</strong></td><td><span class="${badgeClass}">${inst.type}</span></td><td>${inst.fiscalEnd}</td><td>${inst.currentSamun70.toLocaleString()}</td>${pctCells70}</tr>`;
+      });
+    }
+
+    function populateMemberSelects() {
+      const selectIds = ['pieSelect', 'institutionSelect69', 'institutionSelect70', 'pctPieSelect', 'percentSelect69', 'percentSelect70'];
+      selectIds.forEach(id => {
+        const el = document.getElementById(id);
+        const prev = el.value || "0";
+        el.innerHTML = institutions.map((inst, idx) => `<option value="${idx}">${inst.id}. ${inst.name}</option>`).join('');
+        el.value = prev;
+      });
+    }
+
+    function switchMemberTab(tabId, event) {
+      document.querySelectorAll('.member-tab-content').forEach(c => c.classList.remove('active'));
+      document.querySelectorAll('.member-tab-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById(tabId).classList.add('active');
+      event.currentTarget.classList.add('active');
+      filterMemberTables();
+    }
+
+    function filterMemberTables() {
+      const filter = document.getElementById("memberSearchInput").value.toLowerCase();
+      const activeTab = document.querySelector('.member-tab-content.active');
+      if (!activeTab) return;
+      const tables = activeTab.getElementsByTagName("table");
+      if (tables.length === 0) return;
+      const trs = tables[0].getElementsByTagName("tr");
+      for (let i = 1; i < trs.length; i++) {
+        const td = trs[i].getElementsByTagName("td")[1];
+        if (td) {
+          const txt = td.textContent || td.innerText;
+          trs[i].style.display = txt.toLowerCase().indexOf(filter) > -1 ? "" : "none";
+        }
+      }
+    }
+
+    const piePercentLabelPlugin = {
+      id: 'piePercentLabelPlugin',
+      afterDatasetsDraw(chart) {
+        if (chart.config.type !== 'pie') return;
+        const { ctx, data } = chart;
+        const dataset = data.datasets[0];
+        if (!dataset) return;
+        const values = dataset.data.map(v => Number(v) || 0);
+        const total = values.reduce((acc, v) => acc + v, 0);
+        if (total <= 0) return;
+
+        const meta = chart.getDatasetMeta(0);
+        const customLabels = chart.config.options.plugins?.piePercentLabels?.customLabels;
+        const textColors = chart.config.options.plugins?.piePercentLabels?.textColors || [];
+
+        ctx.save();
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+
+        meta.data.forEach((arc, idx) => {
+          const val = values[idx];
+          if (val <= 0) return;
+          const pctStr = ((val / total) * 100).toFixed(2) + '%';
+          const pos = arc.tooltipPosition();
+          ctx.fillStyle = textColors[idx] || '#ffffff';
+          ctx.font = 'bold 14px Sarabun, sans-serif';
+          ctx.fillText(pctStr, pos.x, pos.y - (customLabels ? 9 : 0));
+          if (customLabels && customLabels[idx]) {
+            ctx.font = '600 12px Sarabun, sans-serif';
+            ctx.fillText(customLabels[idx], pos.x, pos.y + 10);
+          }
+        });
+        ctx.restore();
+      }
+    };
+
+    const dataValueLabelPlugin = {
+      id: 'dataValueLabelPlugin',
+      afterDatasetsDraw(chart) {
+        if (chart.config.type === 'pie' || chart.config.type === 'doughnut') return;
+        const { ctx } = chart;
+        const labelOpts = chart.config.options.plugins?.dataLabels || {};
+        if (labelOpts.enabled === false) return;
+
+        const suffix = labelOpts.suffix || '';
+        const decimals = typeof labelOpts.decimals === 'number' ? labelOpts.decimals : 0;
+        const skipZero = labelOpts.skipZero !== false;
+        const isHorizontal = chart.config.options.indexAxis === 'y';
+
+        ctx.save();
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'bottom';
+        ctx.font = 'bold 11px Sarabun, sans-serif';
+
+        chart.data.datasets.forEach((dataset, dsIndex) => {
+          if (dataset.showValueLabel === false) return;
+          const meta = chart.getDatasetMeta(dsIndex);
+          if (!meta || meta.hidden) return;
+
+          const isStackedBar = chart.config.type === 'bar' && (
+            isHorizontal ? chart.config.options.scales?.x?.stacked : chart.config.options.scales?.y?.stacked
+          );
+
+          meta.data.forEach((element, idx) => {
+            const rawVal = dataset.data[idx];
+            const numVal = Number(rawVal);
+            if (rawVal === null || rawVal === undefined || Number.isNaN(numVal)) return;
+            if (skipZero && numVal <= 0) return;
+
+            let formatted = decimals > 0 ? numVal.toFixed(decimals) : Math.round(numVal).toLocaleString();
+            formatted += suffix;
+
+            let xPos = element.x;
+            let yPos = element.y - 5;
+            let color = dataset.labelColor || '#1e293b';
+
+            if (isStackedBar) {
+              if (isHorizontal) {
+                if (Math.abs(element.x - element.base) < 24) return;
+                xPos = (element.x + element.base) / 2;
+                yPos = element.y;
+                ctx.textBaseline = 'middle';
+                color = dataset.stackLabelColor || '#1e293b';
+              } else {
+                if (Math.abs(element.base - element.y) < 16) return;
+                yPos = (element.y + element.base) / 2;
+                ctx.textBaseline = 'middle';
+                color = dataset.stackLabelColor || '#1e293b';
+              }
+            } else if (chart.config.type === 'line') {
+              yPos = element.y - 8;
+              ctx.textBaseline = 'bottom';
+            } else if (isHorizontal && chart.config.type === 'bar') {
+              xPos = element.x + 6;
+              yPos = element.y;
+              ctx.textAlign = 'left';
+              ctx.textBaseline = 'middle';
+            }
+
+            ctx.fillStyle = color;
+            ctx.fillText(formatted, xPos, yPos);
+            ctx.textAlign = 'center';
+          });
+        });
+        ctx.restore();
+      }
+    };
+
+    Chart.register(piePercentLabelPlugin, dataValueLabelPlugin);
+
+    let pieChart = null, instChart69 = null, instChart70 = null, pctPieChart = null, percentChart69 = null, percentChart70 = null;
+    let coopRankChartObj = null, groupRankChartObj = null, coopPctRankChartObj = null, groupPctRankChartObj = null;
+    let barChart69Obj = null, barChart70Obj = null, lineChart69Obj = null, lineChart70Obj = null;
+
+    function getLatestReportedMember(inst) {
+      for (let i = 11; i >= 0; i--) {
+        if (Number(inst.samun70[i]) > 0 || Number(inst.somtob70[i]) > 0) {
+          return { samun: Number(inst.samun70[i]), somtob: Number(inst.somtob70[i]), month: monthsFy70[i] };
+        }
+      }
+      for (let i = 11; i >= 0; i--) {
+        if (Number(inst.samun69[i]) > 0 || Number(inst.somtob69[i]) > 0) {
+          return { samun: Number(inst.samun69[i]), somtob: Number(inst.somtob69[i]), month: monthsFy69[i] };
+        }
+      }
+      return { samun: 0, somtob: 0, month: "-" };
+    }
+
+    function getLatestReportedPercent(inst) {
+      for (let i = 11; i >= 0; i--) {
+        if (Number(inst.pct70[i]) > 0) return { participatePct: parseFloat(Number(inst.pct70[i]).toFixed(2)), month: monthsFy70[i] };
+      }
+      for (let i = 11; i >= 0; i--) {
+        if (Number(inst.pct69[i]) > 0) return { participatePct: parseFloat(Number(inst.pct69[i]).toFixed(2)), month: monthsFy69[i] };
+      }
+      return { participatePct: 0, month: "-" };
+    }
+
+    function updatePieChart() {
+      const idx = parseInt(document.getElementById('pieSelect').value || 0);
+      const inst = institutions[idx];
+      const latest = getLatestReportedMember(inst);
+      const total = latest.samun + latest.somtob;
+      document.getElementById('pieLatestMeta').innerHTML = `<i class="fa-regular fa-calendar-check text-emerald-600"></i> เดือนที่รายงานล่าสุด: <strong>${latest.month}</strong> | รวมทั้งหมด: <strong>${total.toLocaleString()}</strong> คน`;
+
+      const ctxPie = document.getElementById('pieChart').getContext('2d');
+      if (pieChart) pieChart.destroy();
+      pieChart = new Chart(ctxPie, {
+        type: 'pie',
+        data: {
+          labels: ['สมาชิกสามัญ (คน)', 'สมาชิกสมทบ (คน)'],
+          datasets: [{ data: [latest.samun, latest.somtob], backgroundColor: ['#0284c7', '#ec4899'], borderColor: '#ffffff', borderWidth: 2, hoverOffset: 8 }]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: {
+            title: { display: true, text: `สัดส่วนสมาชิกสามัญและสมทบของ: ${inst.name} (${latest.month})`, color: '#334155', font: { size: 15, family: 'Sarabun', weight: 'bold' } },
+            legend: { position: 'bottom' },
+            piePercentLabels: { customLabels: [`${latest.samun.toLocaleString()} คน`, `${latest.somtob.toLocaleString()} คน`], textColors: ['#ffffff', '#ffffff'] }
+          }
+        }
+      });
+    }
+
+    function updateInstitutionChart69() {
+      const idx = parseInt(document.getElementById('institutionSelect69').value || 0);
+      const data = institutions[idx];
+      const totalTrend = data.samun69.map((val, i) => Number(val) + Number(data.somtob69[i]));
+      const ctx = document.getElementById('institutionChart69').getContext('2d');
+      if (instChart69) instChart69.destroy();
+      instChart69 = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: monthsFy69,
+          datasets: [
+            { type: 'bar', label: 'สมาชิกสามัญ (คน)', data: data.samun69, backgroundColor: '#64748b', borderRadius: 4, order: 2, stackLabelColor: '#ffffff' },
+            { type: 'bar', label: 'สมาชิกสมทบ (คน)', data: data.somtob69, backgroundColor: '#fdba74', borderRadius: 4, order: 2, stackLabelColor: '#7c2d12' },
+            { type: 'line', label: 'แนวโน้มรวม (คน)', data: totalTrend, borderColor: '#065f46', borderWidth: 3, tension: 0.3, order: 1, labelColor: '#065f46' }
+          ]
+        },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { title: { display: true, text: 'Trend ปีงบ 69: ' + data.name }, dataLabels: { enabled: true, decimals: 0 } }, scales: { x: { stacked: true }, y: { stacked: true, beginAtZero: true } } }
+      });
+    }
+
+    function updateInstitutionChart70() {
+      const idx = parseInt(document.getElementById('institutionSelect70').value || 0);
+      const data = institutions[idx];
+      const totalTrend = data.samun70.map((val, i) => Number(val) + Number(data.somtob70[i]));
+      const ctx = document.getElementById('institutionChart70').getContext('2d');
+      if (instChart70) instChart70.destroy();
+      instChart70 = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: monthsFy70,
+          datasets: [
+            { type: 'bar', label: 'สมาชิกสามัญ (คน)', data: data.samun70, backgroundColor: '#e11d48', borderRadius: 4, order: 2, stackLabelColor: '#ffffff' },
+            { type: 'bar', label: 'สมาชิกสมทบ (คน)', data: data.somtob70, backgroundColor: '#fde047', borderRadius: 4, order: 2, stackLabelColor: '#713f12' },
+            { type: 'line', label: 'แนวโน้มรวม (คน)', data: totalTrend, borderColor: '#065f46', borderWidth: 3, tension: 0.3, order: 1, labelColor: '#065f46' }
+          ]
+        },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { title: { display: true, text: 'Trend ปีงบ 70: ' + data.name }, dataLabels: { enabled: true, decimals: 0 } }, scales: { x: { stacked: true }, y: { stacked: true, beginAtZero: true } } }
+      });
+    }
+
+    function updatePctPieChart() {
+      const idx = parseInt(document.getElementById('pctPieSelect').value || 0);
+      const inst = institutions[idx];
+      const latest = getLatestReportedPercent(inst);
+      const remainPct = parseFloat(Math.max(0, 100 - latest.participatePct).toFixed(2));
+      document.getElementById('pctPieLatestMeta').innerHTML = `<i class="fa-regular fa-calendar-check text-emerald-600"></i> เดือนที่รายงานล่าสุด: <strong>${latest.month}</strong> | ร่วมดำเนินธุรกิจ: <strong>${latest.participatePct.toFixed(2)}%</strong>`;
+
+      const ctx = document.getElementById('pctPieChart').getContext('2d');
+      if (pctPieChart) pctPieChart.destroy();
+      pctPieChart = new Chart(ctx, {
+        type: 'pie',
+        data: {
+          labels: ['ร่วมดำเนินธุรกิจ (%)', 'ส่วนที่เหลือ (%)'],
+          datasets: [{ data: [latest.participatePct, remainPct], backgroundColor: ['#b45309', '#fde047'], borderColor: '#ffffff', borderWidth: 2 }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { title: { display: true, text: `สัดส่วนร่วมดำเนินธุรกิจสมาชิกสามัญ: ${inst.name} (${latest.month})` }, legend: { position: 'bottom' }, piePercentLabels: { textColors: ['#ffffff', '#78350f'] } } }
+      });
+    }
+
+    function updatePercentChart69() {
+      const idx = parseInt(document.getElementById('percentSelect69').value || 0);
+      const data = institutions[idx];
+      const ctx = document.getElementById('percentChart69').getContext('2d');
+      if (percentChart69) percentChart69.destroy();
+      percentChart69 = new Chart(ctx, {
+        type: 'line',
+        data: { labels: monthsFy69, datasets: [{ label: 'ร้อยละ (%) ปีงบ 69', data: data.pct69, borderColor: '#a855f7', backgroundColor: 'rgba(168,85,247,0.15)', fill: true, tension: 0.35, borderWidth: 3 }] },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { title: { display: true, text: 'Trend ปีงบ 69: ' + data.name }, dataLabels: { enabled: true, decimals: 2, suffix: '%' } }, scales: { y: { beginAtZero: true, max: 108 } } }
+      });
+    }
+
+    function updatePercentChart70() {
+      const idx = parseInt(document.getElementById('percentSelect70').value || 0);
+      const data = institutions[idx];
+      const ctx = document.getElementById('percentChart70').getContext('2d');
+      if (percentChart70) percentChart70.destroy();
+      percentChart70 = new Chart(ctx, {
+        type: 'line',
+        data: { labels: monthsFy70, datasets: [{ label: 'ร้อยละ (%) ปีงบ 70', data: data.pct70, borderColor: '#ec4899', backgroundColor: 'rgba(236,72,153,0.15)', fill: true, tension: 0.35, borderWidth: 3 }] },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { title: { display: true, text: 'Trend ปีงบ 70: ' + data.name }, dataLabels: { enabled: true, decimals: 2, suffix: '%' } }, scales: { y: { beginAtZero: true, max: 108 } } }
+      });
+    }
+
+    function initStaticCharts() {
+      if (coopRankChartObj) coopRankChartObj.destroy();
+      if (groupRankChartObj) groupRankChartObj.destroy();
+      if (coopPctRankChartObj) coopPctRankChartObj.destroy();
+      if (groupPctRankChartObj) groupPctRankChartObj.destroy();
+      if (barChart69Obj) barChart69Obj.destroy();
+      if (barChart70Obj) barChart70Obj.destroy();
+      if (lineChart69Obj) lineChart69Obj.destroy();
+      if (lineChart70Obj) lineChart70Obj.destroy();
+
+      const targetInsts = getFilteredMemberInstitutions();
+
+      const coopMemberList = targetInsts.filter(i => i.type === 'สก.').map(i => {
+        const l = getLatestReportedMember(i);
+        return { name: i.name, samun: l.samun, somtob: l.somtob, total: l.samun + l.somtob };
+      }).sort((a, b) => b.total - a.total);
+
+      coopRankChartObj = new Chart(document.getElementById('coopRankChart').getContext('2d'), {
+        type: 'bar',
+        data: {
+          labels: coopMemberList.map(d => d.name),
+          datasets: [
+            { label: 'สมาชิกสามัญ', data: coopMemberList.map(d => d.samun), backgroundColor: '#0d9488', borderRadius: 4, stackLabelColor: '#ffffff' },
+            { label: 'สมาชิกสมทบ', data: coopMemberList.map(d => d.somtob), backgroundColor: '#fda4af', borderRadius: 4, stackLabelColor: '#881337' }
+          ]
+        },
+        options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, plugins: { dataLabels: { enabled: true, decimals: 0 } }, scales: { x: { stacked: true, beginAtZero: true }, y: { stacked: true } } }
+      });
+
+      const groupMemberList = targetInsts.filter(i => i.type === 'ก.').map(i => {
+        const l = getLatestReportedMember(i);
+        return { name: i.name, samun: l.samun, somtob: l.somtob, total: l.samun + l.somtob };
+      }).sort((a, b) => b.total - a.total);
+
+      groupRankChartObj = new Chart(document.getElementById('groupRankChart').getContext('2d'), {
+        type: 'bar',
+        data: {
+          labels: groupMemberList.map(d => d.name),
+          datasets: [
+            { label: 'สมาชิกสามัญ', data: groupMemberList.map(d => d.samun), backgroundColor: '#0284c7', borderRadius: 4, stackLabelColor: '#ffffff' },
+            { label: 'สมาชิกสมทบ', data: groupMemberList.map(d => d.somtob), backgroundColor: '#fef08a', borderRadius: 4, stackLabelColor: '#713f12' }
+          ]
+        },
+        options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, plugins: { dataLabels: { enabled: true, decimals: 0 } }, scales: { x: { stacked: true, beginAtZero: true }, y: { stacked: true } } }
+      });
+
+      const coopPctList = targetInsts.filter(i => i.type === 'สก.').map(i => {
+        const l = getLatestReportedPercent(i);
+        return { name: i.name, pct: l.participatePct, rem: +Math.max(0, 100 - l.participatePct).toFixed(2) };
+      }).sort((a, b) => b.pct - a.pct);
+
+      coopPctRankChartObj = new Chart(document.getElementById('coopPctRankChart').getContext('2d'), {
+        type: 'bar',
+        data: {
+          labels: coopPctList.map(d => d.name),
+          datasets: [
+            { label: 'ร่วมดำเนินธุรกิจ (%)', data: coopPctList.map(d => d.pct), backgroundColor: '#be123c', borderRadius: 4, stackLabelColor: '#ffffff' },
+            { label: 'ส่วนที่เหลือ (%)', data: coopPctList.map(d => d.rem), backgroundColor: '#bbf7d0', borderRadius: 4, stackLabelColor: '#14532d' }
+          ]
+        },
+        options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, plugins: { dataLabels: { enabled: true, decimals: 2, suffix: '%' } }, scales: { x: { stacked: true, beginAtZero: true, max: 100 }, y: { stacked: true } } }
+      });
+
+      const groupPctList = targetInsts.filter(i => i.type === 'ก.').map(i => {
+        const l = getLatestReportedPercent(i);
+        return { name: i.name, pct: l.participatePct, rem: +Math.max(0, 100 - l.participatePct).toFixed(2) };
+      }).sort((a, b) => b.pct - a.pct);
+
+      groupPctRankChartObj = new Chart(document.getElementById('groupPctRankChart').getContext('2d'), {
+        type: 'bar',
+        data: {
+          labels: groupPctList.map(d => d.name),
+          datasets: [
+            { label: 'ร่วมดำเนินธุรกิจ (%)', data: groupPctList.map(d => d.pct), backgroundColor: '#64748b', borderRadius: 4, stackLabelColor: '#ffffff' },
+            { label: 'ส่วนที่เหลือ (%)', data: groupPctList.map(d => d.rem), backgroundColor: '#bae6fd', borderRadius: 4, stackLabelColor: '#0c4a6e' }
+          ]
+        },
+        options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, plugins: { dataLabels: { enabled: true, decimals: 2, suffix: '%' } }, scales: { x: { stacked: true, beginAtZero: true, max: 100 }, y: { stacked: true } } }
+      });
+
+      const totals69 = monthsFy69.map((_, m) => targetInsts.reduce((s, inst) => s + Number(inst.samun69[m] || 0) + Number(inst.somtob69[m] || 0), 0));
+      barChart69Obj = new Chart(document.getElementById('barChart69').getContext('2d'), {
+        type: 'bar',
+        data: {
+          labels: monthsFy69,
+          datasets: [
+            { type: 'bar', label: 'ยอดรวมสมาชิก ปีงบ 69', data: totals69, backgroundColor: '#3b82f6', borderRadius: 6, labelColor: '#1e3a8a', order: 2 },
+            { type: 'line', label: 'Trend ปีงบ 69', data: totals69, borderColor: '#1e3a8a', borderWidth: 3, tension: 0.3, showValueLabel: false, order: 1 }
+          ]
+        },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { dataLabels: { enabled: true, decimals: 0 } }, scales: { y: { beginAtZero: false } } }
+      });
+
+      const totals70 = monthsFy70.map((_, m) => targetInsts.reduce((s, inst) => s + Number(inst.samun70[m] || 0) + Number(inst.somtob70[m] || 0), 0));
+      barChart70Obj = new Chart(document.getElementById('barChart70').getContext('2d'), {
+        type: 'bar',
+        data: {
+          labels: monthsFy70,
+          datasets: [
+            { type: 'bar', label: 'ยอดรวมสมาชิก ปีงบ 70', data: totals70, backgroundColor: '#a855f7', borderRadius: 6, labelColor: '#6b21a8', order: 2 },
+            { type: 'line', label: 'Trend ปีงบ 70', data: totals70, borderColor: '#581c87', borderWidth: 3, tension: 0.3, showValueLabel: false, order: 1 }
+          ]
+        },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { dataLabels: { enabled: true, decimals: 0 } }, scales: { y: { beginAtZero: true } } }
+      });
+
+      const avgPct69 = monthsFy69.map((_, m) => {
+        const valid = targetInsts.map(i => Number(i.pct69[m] || 0)).filter(v => v > 0);
+        return valid.length ? +(valid.reduce((a, b) => a + b, 0) / valid.length).toFixed(2) : 0;
+      });
+      lineChart69Obj = new Chart(document.getElementById('lineChart69').getContext('2d'), {
+        type: 'line',
+        data: { labels: monthsFy69, datasets: [{ label: 'ค่าเฉลี่ย (%) ปีงบ 69', data: avgPct69, borderColor: '#10b981', backgroundColor: 'rgba(16,185,129,0.15)', fill: true, tension: 0.35, borderWidth: 3 }] },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { dataLabels: { enabled: true, decimals: 2, suffix: '%' } } }
+      });
+
+      const avgPct70 = monthsFy70.map((_, m) => {
+        const valid = targetInsts.map(i => Number(i.pct70[m] || 0)).filter(v => v > 0);
+        return valid.length ? +(valid.reduce((a, b) => a + b, 0) / valid.length).toFixed(2) : 0;
+      });
+      lineChart70Obj = new Chart(document.getElementById('lineChart70').getContext('2d'), {
+        type: 'line',
+        data: { labels: monthsFy70, datasets: [{ label: 'ค่าเฉลี่ย (%) ปีงบ 70', data: avgPct70, borderColor: '#f59e0b', backgroundColor: 'rgba(245,158,11,0.15)', fill: true, tension: 0.35, borderWidth: 3 }] },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { dataLabels: { enabled: true, decimals: 2, suffix: '%' } } }
+      });
+    }
+
+    function refreshModule2All() {
+      populateMemberInstFilter();
+      buildMemberTables();
+      populateMemberSelects();
+      updatePieChart();
+      updateInstitutionChart69();
+      updateInstitutionChart70();
+      updatePctPieChart();
+      updatePercentChart69();
+      updatePercentChart70();
+      initStaticCharts();
+    }
+
+    function initModule2() {
+      refreshModule2All();
+    }
+
+    // =========================================================================
+    // OWNER DATA EDITOR, EXCEL/CSV IMPORT & JSON EXPORT
+    // =========================================================================
+    function openEditorModal() {
+      if (!isOwnerUnlocked) {
+        handleOwnerButtonClick();
+        return;
+      }
+      populateEditorSelects();
+      loadProfileForm();
+      loadMonthlyForm();
+      refreshExportPreview();
+      const m = document.getElementById('dataEditorModal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function closeEditorModal() {
+      const m = document.getElementById('dataEditorModal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    function switchEditorTab(tab) {
+      document.getElementById('editorPaneProfile').classList.toggle('hidden', tab !== 'profile');
+      document.getElementById('editorPaneMonthly').classList.toggle('hidden', tab !== 'monthly');
+      document.getElementById('editorPaneIO').classList.toggle('hidden', tab !== 'io');
+
+      document.getElementById('edTabProfile').className = tab === 'profile' ? "px-3 py-1.5 rounded-lg bg-emerald-700 text-white" : "px-3 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-700";
+      document.getElementById('edTabMonthly').className = tab === 'monthly' ? "px-3 py-1.5 rounded-lg bg-emerald-700 text-white" : "px-3 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-700";
+      document.getElementById('edTabImportExport').className = tab === 'io' ? "px-3 py-1.5 rounded-lg bg-emerald-700 text-white" : "px-3 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-700";
+    }
+
+    function populateEditorSelects() {
+      const pSel = document.getElementById('editProfileInstSelect');
+      pSel.innerHTML = rawData.map(d => `<option value="${d.id}">${d.id}. ${d.name}</option>`).join('');
+
+      const mSel = document.getElementById('editMonthlyInstSelect');
+      mSel.innerHTML = institutions.map((d, idx) => `<option value="${idx}">${d.id}. ${d.name}</option>`).join('');
+    }
+
+    const numericProfileKeys = new Set([
+      "ปีที่จัดตั้ง", "จำนวนระเบียบ", "สมาชิก", "กรรมการ", "เจ้าหน้าที่", "ผู้ตรวจสอบกิจการ",
+      "กลุ่มสมาชิก", "กลุ่มอาชีพ", "จำนวนธุรกิจ", "อุปกรณ์การตลาด", "วงเงินกู้ยืมประจำปี",
+      "เครือข่ายการเงิน", "เครือข่ายสินค้า", "ปริมาณธุรกิจ", "ส่วนร่วม", "ทุนดำเนินงาน",
+      "สินทรัพย์", "หนี้สิน", "ทุน", "ทุนเรือนหุ้น", "ทุนสำรอง", "กำไร (ขาดทุน) สุทธิ"
+    ]);
+
+    function loadProfileForm() {
+      const id = parseInt(document.getElementById('editProfileInstSelect').value);
+      const item = rawData.find(d => d.id === id);
+      if (!item) return;
+
+      const grid = document.getElementById('profileEditFieldsGrid');
+      const editableKeys = ["name", "groupType", ...allFields];
+
+      grid.innerHTML = editableKeys.map(k => {
+        const label = k === "name" ? "ชื่อสถาบัน" : (k === "groupType" ? "กลุ่มหลัก (COOP/GROUP)" : k);
+        const val = item[k];
+        if (k === "groupType") {
+          return `<div class="bg-slate-50 p-2.5 rounded-lg border border-slate-200">
+            <label class="block text-[11px] font-semibold text-slate-600 mb-1">${label}</label>
+            <select data-edit-key="${k}" class="w-full border border-slate-300 rounded px-2 py-1 text-xs bg-white">
+              <option value="COOP" ${val === "COOP" ? "selected" : ""}>COOP (สหกรณ์)</option>
+              <option value="GROUP" ${val === "GROUP" ? "selected" : ""}>GROUP (กลุ่มเกษตรกร)</option>
+            </select>
+          </div>`;
+        }
+        return `<div class="bg-slate-50 p-2.5 rounded-lg border border-slate-200">
+          <label class="block text-[11px] font-semibold text-slate-600 mb-1">${label}</label>
+          <input type="text" data-edit-key="${k}" value="${val}" class="w-full border border-slate-300 rounded px-2 py-1 text-xs bg-white">
+        </div>`;
+      }).join('');
+    }
+
+    function saveProfileForm() {
+      const id = parseInt(document.getElementById('editProfileInstSelect').value);
+      const item = rawData.find(d => d.id === id);
+      if (!item) return;
+
+      document.querySelectorAll('#profileEditFieldsGrid [data-edit-key]').forEach(el => {
+        const key = el.dataset.editKey;
+        const rawVal = el.value.trim();
+        if (numericProfileKeys.has(key) && rawVal !== "-" && rawVal !== "รอ" && !Number.isNaN(Number(rawVal))) {
+          item[key] = Number(rawVal);
+        } else {
+          item[key] = rawVal;
+        }
+      });
+
+      persistAllData();
+      alert("บันทึกข้อมูล Profile เรียบร้อยแล้วและอัปเดต Dashboard แล้วครับ");
+    }
+
+    function loadMonthlyForm() {
+      const idx = parseInt(document.getElementById('editMonthlyInstSelect').value || 0);
+      const fy = document.getElementById('editMonthlyFySelect').value;
+      const inst = institutions[idx];
+      const labels = fy === "69" ? monthsFy69 : monthsFy70;
+      const sArr = fy === "69" ? inst.samun69 : inst.samun70;
+      const tArr = fy === "69" ? inst.somtob69 : inst.somtob70;
+      const pArr = fy === "69" ? inst.pct69 : inst.pct70;
+
+      const tbody = document.getElementById('monthlyEditTableBody');
+      tbody.innerHTML = labels.map((mLabel, mIdx) => {
+        const s = Number(sArr[mIdx] || 0);
+        const t = Number(tArr[mIdx] || 0);
+        return `<tr>
+          <td class="py-1.5 px-3 font-semibold text-slate-700">${mLabel}</td>
+          <td class="py-1.5 px-2 text-center"><input type="number" min="0" data-m-samun="${mIdx}" value="${s}" oninput="recalcMonthlyRow(${mIdx})" class="w-24 border border-slate-300 rounded px-2 py-1 text-right text-xs"></td>
+          <td class="py-1.5 px-2 text-center"><input type="number" min="0" data-m-somtob="${mIdx}" value="${t}" oninput="recalcMonthlyRow(${mIdx})" class="w-24 border border-slate-300 rounded px-2 py-1 text-right text-xs"></td>
+          <td class="py-1.5 px-3 text-center font-bold text-emerald-700" id="mEditTotal-${mIdx}">${(s + t).toLocaleString()}</td>
+          <td class="py-1.5 px-2 text-center"><input type="number" step="0.01" min="0" max="100" data-m-pct="${mIdx}" value="${Number(pArr[mIdx] || 0)}" class="w-24 border border-slate-300 rounded px-2 py-1 text-right text-xs"></td>
+        </tr>`;
+      }).join('');
+    }
+
+    function recalcMonthlyRow(mIdx) {
+      const s = Number(document.querySelector(`[data-m-samun="${mIdx}"]`).value || 0);
+      const t = Number(document.querySelector(`[data-m-somtob="${mIdx}"]`).value || 0);
+      document.getElementById(`mEditTotal-${mIdx}`).textContent = (s + t).toLocaleString();
+    }
+
+    function saveMonthlyForm() {
+      const idx = parseInt(document.getElementById('editMonthlyInstSelect').value || 0);
+      const fy = document.getElementById('editMonthlyFySelect').value;
+      const inst = institutions[idx];
+
+      for (let m = 0; m < 12; m++) {
+        const s = Number(document.querySelector(`[data-m-samun="${m}"]`).value || 0);
+        const t = Number(document.querySelector(`[data-m-somtob="${m}"]`).value || 0);
+        const p = Number(document.querySelector(`[data-m-pct="${m}"]`).value || 0);
+        if (fy === "69") {
+          inst.samun69[m] = s;
+          inst.somtob69[m] = t;
+          inst.pct69[m] = p;
+        } else {
+          inst.samun70[m] = s;
+          inst.somtob70[m] = t;
+          inst.pct70[m] = p;
+        }
+      }
+
+      persistAllData();
+      alert(`บันทึกข้อมูลรายเดือน ปีงบ ${fy} ของ ${inst.name} เรียบร้อยแล้วครับ`);
+    }
+
+    function parseDelimitedText(text) {
+      const lines = text.trim().split(/\r?\n/).filter(l => l.trim().length > 0);
+      if (lines.length < 2) return [];
+      const delimiter = lines[0].includes("\t") ? "\t" : ",";
+      const headers = lines[0].split(delimiter).map(h => h.trim().replace(/^"|"$/g, ""));
+
+      return lines.slice(1).map(line => {
+        const cells = line.split(delimiter).map(c => c.trim().replace(/^"|"$/g, "").replace(/,/g, ""));
+        const obj = {};
+        headers.forEach((h, i) => {
+          obj[h] = cells[i] !== undefined ? cells[i] : "";
+        });
+        return obj;
+      });
+    }
+
+    function applyImportedRows(rows) {
+      if (!rows || rows.length === 0) {
+        document.getElementById('importFeedback').innerHTML = `<span class="text-rose-600 font-semibold">ไม่พบข้อมูลที่นำเข้าได้ กรุณาตรวจสอบหัวคอลัมน์และข้อมูล</span>`;
+        return;
+      }
+
+      let updatedCount = 0;
+      rows.forEach(r => {
+        const targetName = (r["ชื่อสถาบัน"] || r["name"] || r["สถาบันเกษตรกร"] || "").trim();
+        if (!targetName) return;
+        const found = rawData.find(d => d.name.trim() === targetName);
+        if (found) {
+          Object.keys(r).forEach(k => {
+            if (k === "ชื่อสถาบัน" || k === "name" || k === "id") return;
+            if (k in found) {
+              const v = r[k];
+              if (numericProfileKeys.has(k) && v !== "-" && v !== "รอ" && v !== "" && !Number.isNaN(Number(v))) {
+                found[k] = Number(v);
+              } else if (v !== "") {
+                found[k] = v;
+              }
+            }
+          });
+          updatedCount++;
+        }
+      });
+
+      persistAllData();
+      document.getElementById('importFeedback').innerHTML = `<span class="text-emerald-700 font-semibold">อัปเดตข้อมูลสำเร็จ ${updatedCount} สถาบัน</span>`;
+    }
+
+    function importFromPasteText() {
+      const txt = document.getElementById('excelPasteArea').value;
+      const rows = parseDelimitedText(txt);
+      applyImportedRows(rows);
+    }
+
+    function handleCSVFileUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const text = e.target.result;
+        document.getElementById('excelPasteArea').value = text;
+        applyImportedRows(parseDelimitedText(text));
+      };
+      reader.readAsText(file, "UTF-8");
+    }
+
+    function refreshExportPreview() {
+      const payload = { profile: rawData, monthly: institutions };
+      const el = document.getElementById('jsonExportPreview');
+      if (el) el.value = JSON.stringify(payload, null, 2);
+    }
+
+    function downloadJSONBackup() {
+      const payload = JSON.stringify({ profile: rawData, monthly: institutions }, null, 2);
+      const blob = new Blob([payload], { type: "application/json;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "kss6_dashboard_data.json";
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function copyDatasetCode() {
+      const codeStr = `const rawData = ${JSON.stringify(rawData, null, 2)};\n\nconst institutions = ${JSON.stringify(institutions, null, 2)};`;
+      navigator.clipboard.writeText(codeStr).then(() => {
+        alert("คัดลอกชุดข้อมูล rawData และ institutions ไปยังคลิปบอร์ดแล้วครับ");
+      });
+    }
+
+    function resetToDefaultData() {
+      if (!confirm("ต้องการคืนค่าฐานข้อมูลทั้งหมดกลับเป็นค่าเริ่มต้นตามไฟล์ต้นฉบับใช่หรือไม่?")) return;
+      rawData = JSON.parse(JSON.stringify(defaultRawData));
+      institutions = JSON.parse(JSON.stringify(defaultInstitutions));
+      persistAllData();
+      loadProfileForm();
+      loadMonthlyForm();
+      alert("คืนค่าข้อมูลเริ่มต้นเรียบร้อยแล้วครับ");
+    }
+
+    // Event Listeners & Init
+    document.getElementById('globalInstFilter').addEventListener('change', applyGlobalFilters);
+    document.getElementById('globalGroupFilter').addEventListener('change', applyGlobalFilters);
+    document.getElementById('globalSizeFilter').addEventListener('change', applyGlobalFilters);
+    document.getElementById('globalWorkingCapitalFilter').addEventListener('change', applyGlobalFilters);
+    document.getElementById('globalControlLevelFilter').addEventListener('change', applyGlobalFilters);
+    document.getElementById('globalStrengthFilter').addEventListener('change', applyGlobalFilters);
+    document.getElementById('globalTierFilter').addEventListener('change', applyGlobalFilters);
+    document.getElementById('profileModal').addEventListener('click', (e) => {
+      if (e.target.id === 'profileModal') closeModal();
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      lucide.createIcons();
+      updateOwnerUI();
+      populateModule1InstFilter();
+      populateMemberInstFilter();
+      applyGlobalFilters();
+    });
+  </script>
+</body>
+</html>
